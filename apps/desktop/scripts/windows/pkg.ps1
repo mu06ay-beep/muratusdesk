@@ -68,8 +68,7 @@ if (($application.VersionInfo.FileDescription -eq "CrossDesk Portable") -ne $Por
   throw "The CrossDesk build in $releaseDir does not match the requested package type."
 }
 
-# Check the application and runtime DLLs, not the NSIS bootstrap or the
-# virtual display driver bundle (which deliberately contains both architectures).
+# Check the application and runtime DLLs, not the NSIS bootstrap.
 $requiredFiles = @("CrossDesk.exe", "crossdesk_service.exe", "crossdesk_session_helper.exe",
     "crossdesk_privacy_cursor_helper.exe", "crossdesk_privacy_window.dll", "slint_cpp.dll", "wgc_plugin.dll")
 if (!$Portable) { $requiredFiles += @("crossdesk_updater.exe", "crossdesk_unlock.dll") }
@@ -90,20 +89,10 @@ foreach ($file in $payload) {
   }
 }
 
-$driverDir = Join-Path $releaseDir "usbmmidd_v2"
-foreach ($file in "deviceinstaller.exe", "deviceinstaller64.exe", "Win32\usbmmIdd.dll", "x64\usbmmIdd.dll") {
-  if (!(Test-Path -LiteralPath (Join-Path $driverDir $file) -PathType Leaf)) {
-    throw "Missing virtual display driver file: $driverDir\$file"
-  }
-}
-
-$vbCable = Join-Path $releaseDir "VBCABLE_Driver_Pack46.zip"
-if (!(Test-Path -LiteralPath $vbCable -PathType Leaf)) { throw "Missing VB-CABLE driver package: $vbCable" }
+# MuratusDesk: the virtual display driver (usbmmidd_v2) and VB-CABLE are not packaged.
 
 if ($Portable) {
-  $payload += $driverDir
-  $payload += $vbCable
-  $archive = Join-Path $scriptDir "crossdesk-win-$Arch-portable-$normalizedVersion.zip"
+  $archive = Join-Path $scriptDir "muratusdesk-win-$Arch-portable-$normalizedVersion.zip"
   $temporary = Join-Path $scriptDir ("portable-" + [guid]::NewGuid() + ".zip")
   try {
     Compress-Archive -LiteralPath $payload -DestinationPath $temporary
@@ -127,7 +116,7 @@ try {
   if ($serviceVersion.TrimStart('v') -ne $normalizedVersion.TrimStart('v')) {
     throw "The service version $serviceVersion differs from the package version $normalizedVersion."
   }
-  $template = [System.IO.File]::ReadAllText((Join-Path $scriptDir "Repair-CrossDesk-Service.cmd.in"))
+  $template = [System.IO.File]::ReadAllText((Join-Path $scriptDir "Repair-MuratusDesk-Service.cmd.in"))
   $script = $template.Replace('@PACKAGE_BUILD_ID@', $serviceBuild) -replace '\r?\n', "`r`n"
   [System.IO.File]::WriteAllText($repairScript, $script, [System.Text.UTF8Encoding]::new($false))
   & makensis "/DVERSION=$normalizedVersion" "/DVERSION_NUMERIC=$windowsVersion" `

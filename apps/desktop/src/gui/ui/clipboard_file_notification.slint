@@ -4,7 +4,7 @@ import { UiSurface } from "ui_surface.slint";
 
 // One quiet, receiving-side card for the whole clipboard selection.
 export component ClipboardFileNotification inherits Window {
-    title: "CrossDesk";
+    title: "MuratusDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
     preferred-width: 344px;
     preferred-height: 112px;
@@ -31,7 +31,7 @@ export component ClipboardFileNotification inherits Window {
         Rectangle {
             x: 14px; y: 14px; width: 32px; height: 32px;
             border-radius: 8px;
-            background: root.failed ? #fff0ee : root.completed ? #e9f6ef : #edf2ff;
+            background: root.failed ? #25110e : root.completed ? #112e1f : #121722;
             Text {
                 text: root.completed ? FontAwesomeIcons.check : FontAwesomeIcons.copy;
                 font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 15px;

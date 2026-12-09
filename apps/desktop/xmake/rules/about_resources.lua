@@ -17,7 +17,10 @@ rule("crossdesk.about_resources")
             try {function() result = os.iorunv("git", table.join({"-C", directory}, args)) end}
             return result and result:trim() or ""
         end
-        local repository = "https://github.com/kunkundi/crossdesk"
+        -- MuratusDesk: the source link shown in About points at this fork when built
+        -- on GitHub Actions (GITHUB_REPOSITORY), otherwise at the original project.
+        local upstream = "https://github.com/kunkundi/crossdesk"
+        local repository = os.getenv("GITHUB_REPOSITORY") and ("https://github.com/" .. os.getenv("GITHUB_REPOSITORY")) or upstream
         local revision = git(root, {"rev-parse", "HEAD"})
         local source = repository .. (revision ~= "" and "/tree/" .. revision or "")
         local mini_root = path.join(root, "deps/submodules/minirtc")
@@ -39,23 +42,23 @@ rule("crossdesk.about_resources")
             aom = {"libaom", "https://aomedia.googlesource.com/aom/+/v"}
         }
         local components = {{
-            id = "crossdesk", name = "CrossDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
+            id = "crossdesk", name = "MuratusDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
             license = "GPL-3.0-only", sourceURL = source,
             documents = {{title = "GNU GPL v3", text = read("LICENSE")}}
+        }, {
+            id = "crossdesk-upstream", name = "CrossDesk (original project / özgün proje)", version = "",
+            license = "GPL-3.0-only", sourceURL = upstream,
+            documents = {{title = "Copyright (c) 2026 JUNKUN DI",
+                text = "MuratusDesk is based on CrossDesk by JUNKUN DI (https://github.com/kunkundi/crossdesk), " ..
+                    "licensed under the GNU GPL v3. MuratusDesk, CrossDesk tabanlidir ve ayni GPL-3.0 lisansi ile " ..
+                    "yayimlanir.\n\n" .. read("LICENSE")}}
         }, {
             id = "minirtc", name = "MiniRTC", version = mini_revision:sub(1, 12),
             license = "LGPL-3.0-only", sourceURL = mini_source,
             documents = {{title = "GNU LGPL v3", text = read("deps/submodules/minirtc/LICENSE")},
                          {title = "GNU GPL v3", text = read("LICENSE")}}
         }}
-        if target:is_plat("windows") then
-            table.insert(components, {
-                id = "vb-cable", name = "VB-CABLE (VB-Audio)", version = "Pack46", license = "Donationware",
-                sourceURL = "https://vb-audio.com/Cable/",
-                documents = {{title = "VB-Audio", text = "VB-CABLE is donationware from VB-Audio. " ..
-                    "Donations and license purchases are welcome at https://vb-audio.com/Cable/."}}
-            })
-        end
+        -- MuratusDesk: VB-CABLE and the Amyuni virtual display driver are not shipped.
         local amf_sdk = config.get("AMD_AMF_SDK_DIR")
         if target:is_plat("windows") and target:is_arch("x64") and amf_sdk and amf_sdk ~= "" then
             local header = assert(io.readfile(path.join(amf_sdk, "amf/public/include/core/Version.h")))
@@ -131,6 +134,8 @@ rule("crossdesk.about_resources")
             if a.id == b.id then return false end
             if a.id == "crossdesk" then return true end
             if b.id == "crossdesk" then return false end
+            if a.id == "crossdesk-upstream" then return true end
+            if b.id == "crossdesk-upstream" then return false end
             return a.name:lower() < b.name:lower()
         end)
         local data = json.encode({components = components, revision = revision:sub(1, 12),

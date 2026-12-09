@@ -14,7 +14,10 @@
 
 namespace crossdesk {
 
-inline constexpr char kUpdateServerHost[] = "version.crossdesk.cn";
+// MuratusDesk: update checks are disabled; no request leaves the machine.
+// ".invalid" is a reserved TLD that never resolves.
+inline constexpr char kUpdateServerHost[] = "updates-disabled.invalid";
+inline constexpr char kProjectUrl[] = "https://github.com/kunkundi/crossdesk";
 enum class UpdateCheckError { Failed, CertificateVerification };
 using UpdateCheckResult = std::variant<UpdateCheckError, VersionInfo>;
 

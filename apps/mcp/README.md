@@ -1,4 +1,4 @@
-# CrossDesk MCP
+# MuratusDesk MCP
 
 让 Codex 或 DeepSeek Harness 在你的授权下查看、操作远程电脑，并在右侧显示远端画面。你可以用自然语言安排任务，随时暂停操作、接管鼠标键盘或断开连接。
 

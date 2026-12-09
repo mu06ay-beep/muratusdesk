@@ -30,17 +30,17 @@ export component DeviceGroupDialog inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: min(360px, parent.width - 40px);
         height: 208px + group-list.height + (root.error == "" ? 0px : 32px);
-        background: white; border-radius: UiRadius.surface;
+        background: #131824; border-radius: UiRadius.surface;
         outline-color: UiSurface.edge;
         TouchArea {}
         Text {
             x: 18px; y: 16px; height: 24px;
             text: GalleryStrings.texts[30];
-            color: #24272d; font-size: 17px; font-weight: 600;
+            color: #c3d0ee; font-size: 17px; font-weight: 600;
         }
         Text {
             x: 18px; y: 47px; width: parent.width - 36px; height: 18px;
-            text: root.device-name; color: #30343b; font-size: 12px; overflow: elide;
+            text: root.device-name; color: #b5c5ea; font-size: 12px; overflow: elide;
         }
         Text {
             x: 18px; y: 67px; width: parent.width - 36px; height: 16px;
@@ -49,7 +49,7 @@ export component DeviceGroupDialog inherits Rectangle {
         group-list := FlatSurface {
             x: 18px; y: 95px; width: parent.width - 36px;
             height: min(5, max(1, root.options.length)) * 32px + 2px;
-            background: #fbfcfd; outline-color: UiSurface.edge; border-radius: UiRadius.surface;
+            background: #0e121b; outline-color: UiSurface.edge; border-radius: UiRadius.surface;
             clip: true;
             ScrollView {
                 x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
@@ -75,7 +75,7 @@ export component DeviceGroupDialog inherits Rectangle {
                             width: max(0px, parent.width - (parent.custom ? 99px : 48px));
                             height: parent.height;
                             text: option.name == "" ? GalleryStrings.texts[31] : option.name;
-                            color: parent.selected ? ControlStyle.selected-text : #30343b;
+                            color: parent.selected ? ControlStyle.selected-text : #b5c5ea;
                             font-weight: parent.selected ? 600 : 400;
                             font-size: 12px; overflow: elide; vertical-alignment: center;
                         }

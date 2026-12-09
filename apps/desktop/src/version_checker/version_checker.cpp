@@ -27,6 +27,9 @@ namespace crossdesk {
 
 namespace {
 
+// MuratusDesk: never talk to an update server.
+constexpr bool kUpdateNetworkEnabled = false;
+
 void LogHttpError(const httplib::Result& result) {
   LOG_WARN("Failed to fetch version.json: error={}, message={}",
            static_cast<int>(result.error()), httplib::to_string(result.error()));
@@ -116,7 +119,7 @@ UpdateCheckResult ParseManifest(const std::string& body) {
 #if defined(__OHOS__)
       // A Linux package cannot be installed by Harmony's package manager.
       // Until the manifest has a Harmony artifact, use the release website.
-      info->download_url = "https://crossdesk.cn";
+      info->download_url = kProjectUrl;
 #elif defined(__linux__)
       std::string architecture;
 #if defined(__x86_64__)
@@ -142,7 +145,7 @@ UpdateCheckResult ParseManifest(const std::string& body) {
       info->download_url = updater::DownloadUrl(manifest.dump(), platform, info->version);
 #endif
 #if !CROSSDESK_PORTABLE
-      if (updater::DownloadUrl(manifest.dump(), platform, info->version) != "https://crossdesk.cn")
+      if (updater::DownloadUrl(manifest.dump(), platform, info->version) != kProjectUrl)
         info->update_envelope = updater::SignedDownload(manifest.dump(), platform);
 #endif
 #endif
@@ -160,6 +163,8 @@ UpdateCheckResult ParseManifest(const std::string& body) {
 }  // namespace
 
 UpdateCheckResult CheckUpdateViaProxy(const HttpProxyRoute& proxy) {
+  // MuratusDesk: update checks disabled (no traffic to crossdesk.cn).
+  if (!kUpdateNetworkEnabled) return UpdateCheckError::Failed;
   if (!proxy.valid) return UpdateCheckError::Failed;
   if (proxy.url.empty()) return CheckUpdate();
   std::string body;
@@ -175,6 +180,8 @@ UpdateCheckResult CheckUpdateViaProxy(const HttpProxyRoute& proxy) {
 }
 
 UpdateCheckResult CheckUpdate() {
+  // MuratusDesk: update checks disabled (no traffic to crossdesk.cn).
+  if (!kUpdateNetworkEnabled) return UpdateCheckError::Failed;
   httplib::Client cli(std::string("https://") + kUpdateServerHost);
 
   cli.set_connection_timeout(5);

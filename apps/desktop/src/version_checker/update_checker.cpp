@@ -13,8 +13,11 @@ UpdateChecker::UpdateChecker(std::string current_version, Fetch fetch)
 
 UpdateChecker::~UpdateChecker() { Stop(); }
 
+// MuratusDesk: automatic and manual update checks are switched off.
+constexpr bool kUpdateChecksEnabled = false;
+
 bool UpdateChecker::RequestCheck(TimePoint now) {
-  if (stopped_ || pending_.valid()) {
+  if (!kUpdateChecksEnabled || stopped_ || pending_.valid()) {
     return false;
   }
   try {
@@ -29,7 +32,7 @@ bool UpdateChecker::RequestCheck(TimePoint now) {
 }
 
 bool UpdateChecker::Poll(TimePoint now) {
-  if (stopped_) {
+  if (!kUpdateChecksEnabled || stopped_) {
     return false;
   }
   if (!pending_.valid()) {

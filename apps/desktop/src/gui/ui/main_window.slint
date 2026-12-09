@@ -258,13 +258,13 @@ export global UiStrings {
     in-out property <string> wayland-recommendation-title;
     in-out property <string> wayland-recommendation-message;
     in-out property <string> wayland-notice-acknowledge: "Got it";
-    in-out property <string> service-setup-title: "Install CrossDesk Service";
+    in-out property <string> service-setup-title: "Install MuratusDesk Service";
     in-out property <string> service-setup-message: "Administrator permission is required to control this device while it is locked.";
     in-out property <string> service-settings-label: "Lock-screen control service";
     in-out property <string> install-service: "Install";
     in-out property <string> service-installed: "Installed";
     in-out property <string> repair-service: "Repair";
-    in-out property <string> service-repair-title: "Repair CrossDesk Service";
+    in-out property <string> service-repair-title: "Repair MuratusDesk Service";
     in-out property <string> service-repair-message;
     in-out property <string> do-not-remind: "Do not remind again";
     in-out property <string> notification: "Notification";
@@ -274,47 +274,16 @@ export global UiStrings {
     in-out property <string> release-date-label: "Release Date: ";
 }
 
-// Keep sponsor labels, order, and sizing consistent across dialogs.
+// MuratusDesk: sponsorship buttons removed. The component is kept (empty) so the
+// places that instantiate it, and their callbacks, still compile.
 component SponsorshipSection inherits VerticalLayout {
     in property <bool> show-title: true;
     callback open-afdian;
     callback open-kofi;
     callback open-github;
     vertical-stretch: 0;
-    spacing: 10px;
-    if root.show-title: Text {
-        text: UiStrings.sponsorship-title;
-        color: WorkbenchStyle.text; font-size: 12px; font-weight: 600;
-        wrap: word-wrap;
-    }
-    HorizontalLayout {
-        spacing: 8px;
-        for platform in (GalleryStrings.language == 0
-            ? [SponsorPlatform.afdian, SponsorPlatform.kofi, SponsorPlatform.github]
-            : [SponsorPlatform.kofi, SponsorPlatform.github, SponsorPlatform.afdian]): Rectangle {
-            // Size to the label, icon, and padding, then share extra row space.
-            min-width: sponsor-label-metrics.preferred-width + 56px;
-            preferred-width: self.min-width;
-            horizontal-stretch: 1;
-            height: 32px;
-            SettingsButton {
-                width: parent.width; height: parent.height;
-                icon: platform == SponsorPlatform.afdian ? @image-url("icons/sponsors/afdian.png")
-                    : platform == SponsorPlatform.kofi ? @image-url("icons/sponsors/kofi.png")
-                    : @image-url("icons/sponsors/github.svg");
-                text: platform == SponsorPlatform.afdian ? UiStrings.sponsor-via-afdian
-                    : platform == SponsorPlatform.kofi ? "Ko-fi" : "GitHub Sponsors";
-                sponsor-label-metrics := Text {
-                    visible: false; text: parent.text; font-size: 12px;
-                }
-                clicked => {
-                    if platform == SponsorPlatform.afdian { root.open-afdian(); }
-                    else if platform == SponsorPlatform.kofi { root.open-kofi(); }
-                    else { root.open-github(); }
-                }
-            }
-        }
-    }
+    spacing: 0px;
+    height: 0px;
 }
 
 // Prompt copy in modal dialogs sits slightly low in the legacy ImGui layout.
@@ -322,7 +291,7 @@ component SponsorshipSection inherits VerticalLayout {
 // established geometry.
 component DialogPromptText inherits Rectangle {
     in property <string> prompt;
-    in property <color> text-color: #30343b;
+    in property <color> text-color: #b5c5ea;
     in property <length> text-size: ImGuiFontStyle.base;
     in property <int> text-weight: 400;
 
@@ -363,7 +332,7 @@ component ServicePromptDialog inherits DialogSurface {
     callback primary-action;
     callback secondary-action;
     height: min(root.available-height, content.preferred-height + 113px);
-    background: #f8fafc;
+    background: #10141d;
     outline-color: UiSurface.edge;
     TouchArea { scroll-event(event) => { accept } }
     ScrollView {
@@ -457,11 +426,11 @@ component PasswordInput inherits FlatSurface {
         text <=> root.text;
         input-type: InputType.text;
         single-line: true;
-        color: #202124;
+        color: #cad6f0;
         font-size: root.text-size;
         vertical-alignment: center;
         selection-foreground-color: white;
-        selection-background-color: #2463c7;
+        selection-background-color: #eb3f00;
         edited => {
             // Validate the resulting text so typing, paste, and replacement
             // all obey the limit while deletion and selection still work.
@@ -488,7 +457,7 @@ component PasswordInput inherits FlatSurface {
 
 export component MainWindow inherits Window {
     title: root.window-title;
-    out property <string> window-title: root.gallery-mode ? "CrossDesk " + GalleryStrings.texts[54] : "CrossDesk";
+    out property <string> window-title: root.gallery-mode ? "MuratusDesk " + GalleryStrings.texts[54] : "MuratusDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
     preferred-width: root.minimum-window-width;
     preferred-height: root.minimum-window-height;
@@ -1461,7 +1430,7 @@ export component MainWindow inherits Window {
             x: connection-mode-switch.visible ? connection-mode-switch.x + connection-mode-switch.width + 8px : 20px;
             y: connection-mode-switch.y;
             width: 80px; height: 28px;
-            normal-background: white;
+            normal-background: #131824;
             text: GalleryStrings.texts[54];
             z: 8;
             clicked => { root.open-gallery(); }
@@ -1472,8 +1441,8 @@ export component MainWindow inherits Window {
             y: menu-button.y + (menu-button.height - self.height) / 2;
             z: 8;
             width: badge-content.preferred-width; height: 26px;
-            normal-background: #fff1d4; hover-background: #ffe7b5; pressed-background: #ffdc98;
-            normal-outline-color: #eab95f; text-color: #784308;
+            normal-background: #362b14; hover-background: #ffe7b5; pressed-background: #ffdc98;
+            normal-outline-color: #eab95f; text-color: #f3a349;
             tooltip: ServerStrings.heading + " · " + GalleryStrings.device-count(root.controllers.length);
             tooltip-suppressed: root.controller-panel-open;
             accessible-expandable: true;
@@ -1501,7 +1470,7 @@ export component MainWindow inherits Window {
             visible: !root.gallery-mode;
             x: parent.width - 56px; y: open-gallery-button.y;
             width: 36px; height: 28px;
-            normal-background: white;
+            normal-background: #131824;
             icon: FontAwesomeIcons.bars;
             tooltip: GalleryStrings.texts[68];
             z: 8;
@@ -1841,7 +1810,7 @@ export component MainWindow inherits Window {
                     x: 16px; y: 133px; width: parent.width - 32px; height: 24px;
                     text: root.connection-input-error != "" ? root.connection-input-error
                         : root.lan-mode ? GalleryStrings.texts[87] : "";
-                    font-size: 11px; color: root.connection-input-error != "" ? #be3d42 : WorkbenchStyle.muted-text; wrap: word-wrap;
+                    font-size: 11px; color: root.connection-input-error != "" ? #d06c70 : WorkbenchStyle.muted-text; wrap: word-wrap;
                 }
                 WorkbenchButton {
                     x: 16px; y: 158px; width: parent.width - 32px; height: 36px;
@@ -1894,7 +1863,7 @@ export component MainWindow inherits Window {
                 visible: !root.lan-mode && !root.recent-incoming;
                 x: parent.width - self.width - 20px; y: 0px;
                 width: 155px; height: 32px;
-                normal-background: white;
+                normal-background: #131824;
                 normal-outline-color: UiSurface.edge;
                 hover-outline-color: UiSurface.hover;
                 focus-outline-color: WorkbenchStyle.accent;
@@ -1913,7 +1882,7 @@ export component MainWindow inherits Window {
                 width: parent.width - 40px;
                 height: 142px;
                 // A light flat surface groups the cards and their scrollbar.
-                background: root.recent-connections.length > 0 ? #f5f7fb : transparent;
+                background: root.recent-connections.length > 0 ? #11151f : transparent;
                 outline-enabled: root.recent-connections.length > 0;
                 outline-color: UiSurface.edge;
                 border-radius: UiRadius.surface;
@@ -1923,7 +1892,7 @@ export component MainWindow inherits Window {
                     x: 0px; y: 6px; width: parent.width; height: 124px;
                     Rectangle {
                         x: 20px; y: 38px; width: 48px; height: 48px;
-                        background: #f0f4fb; border-radius: UiRadius.surface;
+                        background: #121722; border-radius: UiRadius.surface;
                         Text { text: FontAwesomeIcons.display; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; color: #8297b9; horizontal-alignment: center; vertical-alignment: center; }
                     }
                     Text {
@@ -1986,7 +1955,7 @@ export component MainWindow inherits Window {
                             width: connection-card.content-width;
                             height: 124px;
                             border-radius: UiRadius.surface;
-                            background: white;
+                            background: #131824;
                             clip: true;
 
                             Rectangle {
@@ -1995,7 +1964,7 @@ export component MainWindow inherits Window {
                                 width: parent.width;
                                 height: root.recent-preview-height;
                                 background: !connection.incoming && !connection-card.available ? DeviceCardStyle.offline-preview :
-                                    connection.platform == "windows" ? #296ebc :
+                                    connection.platform == "windows" ? #e53d00 :
                                     connection.platform == "macos" ? #7d57b9 :
                                     connection.platform == "linux" ? #ad591a :
                                     connection.platform == "ios" ? #19786f : #667282;
@@ -2034,7 +2003,7 @@ export component MainWindow inherits Window {
                                 if !connection.incoming: Rectangle {
                                     x: 8px; y: 8px;
                                     width: presence-label.preferred-width + 24px; height: 20px;
-                                    background: #fffffff0; border-radius: self.height / 2;
+                                    background: #0c1017f0; border-radius: self.height / 2;
                                     Rectangle {
                                         x: 8px; y: (parent.height - self.height) / 2;
                                         width: 5px; height: 5px; border-radius: self.height / 2;
@@ -2053,7 +2022,7 @@ export component MainWindow inherits Window {
                                 y: 80px;
                                 width: parent.width;
                                 height: 44px;
-                                background: white;
+                                background: #131824;
                                 SurfaceSeparator { x: 0px; y: 0px; width: parent.width; height: 1px; outline-color: UiSurface.separator; }
                                 Text {
                                     x: 12px; y: 5px; height: 19px;
@@ -2261,14 +2230,14 @@ export component MainWindow inherits Window {
             x: 0px; y: parent.height - 28px - self.height;
             width: parent.width;
             height: self.visible ? max(36px, notice-text.preferred-height + 12px) : 0px;
-            background: #fff5df;
+            background: #2f2612;
             notice-text := Text {
                 x: 20px; y: 6px; width: parent.width - 80px;
                 height: self.preferred-height;
                 text: root.autostart-warning
                     + (root.autostart-warning != "" && root.config-warning != "" ? "\n" : "")
                     + (root.config-warning == "" ? "" : UiStrings.bitrate-warning + "\n" + root.config-warning);
-                color: #674416; font-size: 12px; wrap: word-wrap;
+                color: #dda75f; font-size: 12px; wrap: word-wrap;
             }
             WorkbenchButton {
                 x: parent.width - self.width - 20px; y: (parent.height - self.height) / 2;
@@ -2297,7 +2266,7 @@ export component MainWindow inherits Window {
                 : UiStrings.signal-disconnected;
             y: parent.height - 28px;
             height: 28px;
-            background: white;
+            background: #131824;
             SurfaceSeparator {
                 y: 0px;
                 height: 1px;
@@ -2327,9 +2296,9 @@ export component MainWindow inherits Window {
                 if status-bar.show-version && root.update-available: WorkbenchButton {
                     width: update-label-metrics.preferred-width + 20px;
                     height: 18px; border-radius: 9px;
-                    text: UiStrings.new-version; text-size: 11px; text-color: #1d4ed8;
-                    normal-background: #dbeafe; normal-outline-color: #dbeafe;
-                    hover-background: #c9e0ff; pressed-background: #b4d2ff;
+                    text: UiStrings.new-version; text-size: 11px; text-color: #ffce5c;
+                    normal-background: #181e2d; normal-outline-color: #181e2d;
+                    hover-background: #1e2537; pressed-background: #b4d2ff;
                     accessible-label: UiStrings.new-version + " · " + UiStrings.about;
                     clicked => { root.about-open = true; }
                     update-label-metrics := Text {
@@ -2408,7 +2377,7 @@ export component MainWindow inherits Window {
             x: parent.width - self.width - 12px; y: 10px;
             visible: !device-tip.incoming;
             width: self.visible ? tooltip-status-text.preferred-width + 14px : 0px; height: 18px;
-            background: device-tip.online ? #e9f6ef : WorkbenchStyle.field-surface;
+            background: device-tip.online ? #112e1f : WorkbenchStyle.field-surface;
             border-radius: self.height / 2;
             tooltip-status-text := Text {
                 x: 7px; width: parent.width - 14px; height: parent.height;
@@ -2573,11 +2542,11 @@ export component MainWindow inherits Window {
                     width: max(18px, menu-message-count.preferred-width + 10px);
                     height: 18px;
                     border-radius: 9px;
-                    background: #fee4e2;
+                    background: #2d1311;
                     accessible-role: none;
                     menu-message-count := Text {
                         text: root.announcement-unread-label;
-                        font-size: 10px; font-weight: 600; color: #b42318;
+                        font-size: 10px; font-weight: 600; color: #e85e54;
                         horizontal-alignment: center; vertical-alignment: center;
                         accessible-role: none;
                     }
@@ -2742,7 +2711,7 @@ export component MainWindow inherits Window {
                     error: root.reset-password-invalid;
                 }
                 if root.reset-password-invalid: Text {
-                    text: UiStrings.invalid-password; color: #b42318; font-size: 12px; wrap: word-wrap;
+                    text: UiStrings.invalid-password; color: #e85e54; font-size: 12px; wrap: word-wrap;
                 }
                 HorizontalLayout {
                     spacing: 12px; height: 34px;
@@ -2885,7 +2854,7 @@ export component MainWindow inherits Window {
                     padding: 20px; spacing: 14px;
                     Text {
                         text: GalleryStrings.texts[220] + (root.rename-group-target == "" ? "" : " · " + root.rename-group-target);
-                        color: #24272d; font-size: 14px; font-weight: 600;
+                        color: #c3d0ee; font-size: 14px; font-weight: 600;
                         overflow: elide; horizontal-alignment: center;
                     }
                     rename-group-editor := RoundedLineEdit {
@@ -3239,7 +3208,7 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: min(400px, parent.width - 40px);
             height: min(permission-content.preferred-height, parent.height - 32px);
-            background: #f8fafc; outline-color: UiSurface.edge;
+            background: #10141d; outline-color: UiSurface.edge;
             TouchArea { clicked => { focus-sink.focus(); } }
             permission-scroll := ScrollView {
                 width: parent.width; height: parent.height;
@@ -3371,13 +3340,13 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: min(400px, parent.width - 40px);
             height: min(446px, parent.height - 16px);
-            background: #f8fafc; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
+            background: #10141d; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
 
             TouchArea { clicked => { focus-sink.focus(); } }
             Text {
                 x: settings-dialog.content-inset; y: 18px;
                 width: parent.width - 2 * settings-dialog.content-inset; height: 27px;
-                text: UiStrings.settings; font-size: 20px; font-weight: 600; color: #22324a;
+                text: UiStrings.settings; font-size: 20px; font-weight: 600; color: #b5c4e9;
             }
             // Match the compact connection-mode switch, centered in the tab row.
             FlatSurface {
@@ -3582,7 +3551,7 @@ export component MainWindow inherits Window {
                                     width: parent.width - 24px - (parent.stacked ? 0px : parent.field-width + 12px);
                                     height: parent.stacked ? 22px : parent.height;
                                     text: UiStrings.proxy-address; font-size: 12px;
-                                    color: parent.editable ? #34445a : #9ba5b3; vertical-alignment: center;
+                                    color: parent.editable ? #a2b6e4 : #9ba5b3; vertical-alignment: center;
                                 }
                                 proxy-hint-metrics := Text {
                                     visible: false; accessible-role: none;
@@ -3798,7 +3767,7 @@ export component MainWindow inherits Window {
             x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
             width: min(460px, parent.width - 32px);
             height: min(380px, parent.height - 24px);
-            background: #f8fafc; outline-color: UiSurface.edge;
+            background: #10141d; outline-color: UiSurface.edge;
             TouchArea { clicked => { focus-sink.focus(); } }
             Text {
                 x: 24px; y: 18px; width: parent.width - 48px; height: 26px;
@@ -3861,24 +3830,24 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: min(parent.width - 32px, max(360px, self-host-title.preferred-width + 36px));
             height: root.self-host-settings-error == "" ? 266px : 322px;
-            border-radius: UiRadius.surface; outline-color: UiSurface.edge; background: #f8fafc;
+            border-radius: UiRadius.surface; outline-color: UiSurface.edge; background: #10141d;
             TouchArea { clicked => { focus-sink.focus(); } }
             self-host-title := Text {
                 x: 18px; y: 18px; width: parent.width - 36px; height: 24px;
-                text: UiStrings.self-hosted-settings; font-size: 16px; font-weight: 600; color: #22324a;
+                text: UiStrings.self-hosted-settings; font-size: 16px; font-weight: 600; color: #b5c4e9;
                 overflow: elide;
             }
-            Text { x: 18px; y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { x: 18px; y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #a2b6e4; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
                 x: 18px; y: 80px; width: parent.width - 36px; height: 30px;
-                surrounding-background: #f8fafc;
+                surrounding-background: #10141d;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-host;
             }
-            Text { x: 18px; y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { x: 18px; y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #a2b6e4; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
                 x: 18px; y: 144px; width: parent.width - 36px; height: 30px;
-                surrounding-background: #f8fafc;
+                surrounding-background: #10141d;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-port; input-type: InputType.number;
             }
@@ -3902,7 +3871,7 @@ export component MainWindow inherits Window {
             width: min(480px, parent.width - 40px);
             height: min(416px, parent.height - 32px);
             title: UiStrings.release-notes;
-            header-status: "CrossDesk " + root.current-version;
+            header-status: "MuratusDesk " + root.current-version;
             close-label: MessageStrings.close;
             close => { root.dismiss-release-welcome(); }
             VerticalLayout {
@@ -4029,7 +3998,7 @@ export component MainWindow inherits Window {
                                 image-fit: contain;
                             }
                             Text {
-                                text: "CrossDesk"; font-size: 16px; font-weight: 600;
+                                text: "MuratusDesk"; font-size: 16px; font-weight: 600;
                                 color: WorkbenchStyle.text; vertical-alignment: center;
                             }
                             Text {
@@ -4059,7 +4028,7 @@ export component MainWindow inherits Window {
                                     version-link := Text {
                                         width: parent.width; height: parent.height;
                                         text: UiStrings.update-available + ": " + root.latest-version;
-                                        color: version-touch.has-hover ? #254cc0 : WorkbenchStyle.accent;
+                                        color: version-touch.has-hover ? #ffce5c : WorkbenchStyle.accent;
                                         font-size: 13px; font-weight: 500; wrap: word-wrap;
                                         vertical-alignment: center;
                                     }
@@ -4132,7 +4101,7 @@ export component MainWindow inherits Window {
                 SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }
                 if root.update-status-text != "": Text {
                     text: root.update-status-text;
-                    color: (root.update-check-status == UpdateCheckStatus.failed || root.update-check-status == UpdateCheckStatus.certificate-error) ? #b3261e
+                    color: (root.update-check-status == UpdateCheckStatus.failed || root.update-check-status == UpdateCheckStatus.certificate-error) ? #e36059
                         : root.update-check-status == UpdateCheckStatus.up-to-date ? WorkbenchStyle.success : WorkbenchStyle.muted-text;
                     font-size: 12px; wrap: word-wrap;
                 }
@@ -4205,8 +4174,8 @@ export component MainWindow inherits Window {
                             accessible-label: update-website-label.text;
                             accessible-action-default => { root.open-website(); }
                             update-website-label := Text {
-                                text: UiStrings.access-website + "https://crossdesk.cn";
-                                color: website-touch.has-hover ? #254cc0 : WorkbenchStyle.accent;
+                                text: UiStrings.access-website + "https://github.com/kunkundi/crossdesk";
+                                color: website-touch.has-hover ? #ffce5c : WorkbenchStyle.accent;
                                 font-size: 13px;
                                 vertical-alignment: center;
                             }
@@ -4418,21 +4387,21 @@ export component MainWindow inherits Window {
                     spacing: 7px;
                     Text {
                         text: UiStrings.wayland-notice-title;
-                        color: #1c2b43;
+                        color: #bccaeb;
                         font-size: 20px;
                         font-weight: 700;
                         wrap: word-wrap;
                     }
                     Text {
                         text: UiStrings.wayland-notice-subtitle;
-                        color: #68758a;
+                        color: #6c8bd4;
                         font-size: ImGuiFontStyle.base;
                         wrap: word-wrap;
                     }
                 }
 
                 FlatSurface {
-                    background: #fff8eb;
+                    background: #271e0f;
                     outline-color: UiSurface.edge;
 
                     border-radius: UiRadius.surface;
@@ -4440,14 +4409,14 @@ export component MainWindow inherits Window {
                         padding: 14px; spacing: 8px;
                         Text {
                             text: UiStrings.wayland-permission-title;
-                            color: #805719;
+                            color: #dfab5d;
                             font-size: 13px;
                             font-weight: 600;
                             wrap: word-wrap;
                         }
                         Text {
                             text: UiStrings.wayland-notice-message;
-                            color: #6c5a3d;
+                            color: #e0c394;
                             font-size: ImGuiFontStyle.base;
                             wrap: word-wrap;
                         }
@@ -4455,7 +4424,7 @@ export component MainWindow inherits Window {
                 }
 
                 FlatSurface {
-                    background: #f3f7fd;
+                    background: #11151f;
                     outline-color: UiSurface.edge;
 
                     border-radius: UiRadius.surface;
@@ -4463,14 +4432,14 @@ export component MainWindow inherits Window {
                         padding: 14px; spacing: 8px;
                         Text {
                             text: UiStrings.wayland-recommendation-title;
-                            color: #244c87;
+                            color: #ffce5c;
                             font-size: 13px;
                             font-weight: 600;
                             wrap: word-wrap;
                         }
                         Text {
                             text: UiStrings.wayland-recommendation-message;
-                            color: #59677c;
+                            color: #7c98d9;
                             font-size: ImGuiFontStyle.base;
                             wrap: word-wrap;
                         }
@@ -4620,7 +4589,7 @@ export component MainWindow inherits Window {
                             height: self.preferred-height;
                             spacing: 6px;
                             for line in (lan-warning-message.lines[0] != "" ? lan-warning-message.lines : [LanStrings.error-message(root.lan-access-warning)]): Text {
-                                text: line; font-size: ImGuiFontStyle.base; color: #30343b;
+                                text: line; font-size: ImGuiFontStyle.base; color: #b5c5ea;
                                 horizontal-alignment: center; wrap: word-wrap;
                                 accessible-role: none;
                             }

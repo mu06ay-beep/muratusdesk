@@ -64,8 +64,10 @@ function setup_targets()
 
     -- Both Windows distributions carry the display driver and the original
     -- VB-Audio ZIP next to CrossDesk.exe for offline, on-demand installation.
+    -- MuratusDesk: the Amyuni display driver and VB-CABLE are no longer shipped,
+    -- so this step is intentionally a no-op (the driver files were deleted from the repo).
     local function copy_windows_driver_packages(target)
-        if not target:is_plat("windows") then
+        if true then
             return
         end
         local source = path.join(os.projectdir(), "apps/desktop/resources/windows/usbmmidd_v2")

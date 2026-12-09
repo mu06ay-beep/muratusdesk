@@ -4,7 +4,7 @@ import { DialogSurface, FontAwesomeIcons, IconButton, ImGuiFontStyle } from "com
 import { WorkbenchStyle, WorkbenchButton } from "workbench_controls.slint";
 
 export component FileTransferNotification inherits Window {
-    title: "CrossDesk";
+    title: "MuratusDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
     preferred-width: 360px;
     preferred-height: 132px;
@@ -71,7 +71,7 @@ export component FileTransferNotification inherits Window {
             x: 16px; y: 68px; width: parent.width - 32px; height: 16px; spacing: 8px;
             Text {
                 text: root.entry.status;
-                color: root.failed ? #d92d20 : root.completed ? WorkbenchStyle.success
+                color: root.failed ? #e66056 : root.completed ? WorkbenchStyle.success
                     : root.transferring ? WorkbenchStyle.accent : WorkbenchStyle.muted;
                 font-size: ImGuiFontStyle.body; vertical-alignment: center; overflow: elide;
             }

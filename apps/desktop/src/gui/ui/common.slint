@@ -56,35 +56,35 @@ export global FloatingBarStyle {
 
 // Fields and selection controls share a muted fill.
 export global ControlStyle {
-    out property <color> surface: #dce6f3;
-    out property <color> hover: #cedef1;
-    out property <color> pressed: #bfd2ec;
-    out property <color> selected: #bcd4f7;
-    out property <color> selected-hover: #adcaf1;
-    out property <color> selected-pressed: #99bce8;
-    out property <color> selected-text: #1d4e9e;
-    out property <color> disabled: #f0f2f5;
-    out property <color> icon: #52657f;
-    out property <color> input-surface: #dee7f2;
-    out property <color> input-focused: #e5ecf5;
-    out property <color> input-placeholder: #566a84;
-    // These tints over white match the field fills for standard LineEdit.
-    out property <color> input-tint: #235eaa26;
-    out property <color> input-focus-tint: #235eaa1e;
+    out property <color> surface: #1a2132;
+    out property <color> hover: #222b41;
+    out property <color> pressed: #2a3550;
+    out property <color> selected: #3a2418;
+    out property <color> selected-hover: #4a2d1c;
+    out property <color> selected-pressed: #5a3520;
+    out property <color> selected-text: #ffc85a;
+    out property <color> disabled: #151b29;
+    out property <color> icon: #8e9bb8;
+    out property <color> input-surface: #1a2132;
+    out property <color> input-focused: #20293d;
+    out property <color> input-placeholder: #6f7c99;
+    // Translucent tints over the dark panel.
+    out property <color> input-tint: #ffffff14;
+    out property <color> input-focus-tint: #ffc85a1e;
 }
 
-// Action buttons use a light surface and a crisp edge, distinct from fields.
+// Action buttons: dark panel with a crisp edge; selected = orange accent.
 export global ButtonStyle {
-    out property <color> surface: #ffffff;
-    out property <color> hover: #f0f5ff;
-    out property <color> pressed: #dfe9fa;
-    out property <color> border: #b8c7db;
-    out property <color> hover-border: #7e9fd1;
-    out property <color> pressed-border: #6488bf;
-    out property <color> disabled-border: #dce2eb;
-    out property <color> selected: #3564e3;
-    out property <color> selected-hover: #4574f0;
-    out property <color> selected-pressed: #254cc0;
+    out property <color> surface: #1a2132;
+    out property <color> hover: #222b41;
+    out property <color> pressed: #2a3550;
+    out property <color> border: #2f3a55;
+    out property <color> hover-border: #ff8a50;
+    out property <color> pressed-border: #ff6e32;
+    out property <color> disabled-border: #20283a;
+    out property <color> selected: #ff6e32;
+    out property <color> selected-hover: #ff8450;
+    out property <color> selected-pressed: #e55a22;
 }
 
 // ImGui loads a 32px font atlas and applies per-window font scales. These
@@ -313,7 +313,7 @@ export component CompactComboBox inherits FlatSurface {
         width: parent.width - self.x - (root.show-arrow ? 28px : self.x);
         height: parent.height;
         text: root.model[root.current-index];
-        color: root.enabled && root.option-enabled(root.current-index) ? #202124 : #8b8f95;
+        color: root.enabled && root.option-enabled(root.current-index) ? #cad6f0 : #8b8f95;
         font-size: root.subtle ? 12px : ImGuiFontStyle.body;
         overflow: elide;
         vertical-alignment: center;
@@ -370,7 +370,7 @@ export component CompactComboBox inherits FlatSurface {
             width: parent.width;
             height: parent.height * root.popup-progress;
             opacity: root.popup-progress;
-            background: white;
+            background: #131824;
             outline-color: root.normal-outline-color;
             border-radius: UiRadius.menu;
             clip: true;
@@ -395,7 +395,7 @@ export component CompactComboBox inherits FlatSurface {
                         : option-touch.pressed ? ButtonStyle.pressed : option-touch.has-hover ? ButtonStyle.hover : white;
                     Text {
                         x: 6px; width: parent.width - 28px; height: parent.height; text: choice;
-                        color: !parent.selectable ? #8b8f95 : index == root.current-index ? ControlStyle.selected-text : #202124;
+                        color: !parent.selectable ? #8b8f95 : index == root.current-index ? ControlStyle.selected-text : #cad6f0;
                         accessible-role: none;
                         font-weight: index == root.current-index ? 600 : 400;
                         font-size: root.subtle ? 12px : ImGuiFontStyle.body; overflow: elide; vertical-alignment: center;
@@ -442,7 +442,7 @@ export component ImGuiCheckBox inherits FlatSurface {
     width: 21px;
     height: 21px;
     background: !root.enabled ? ControlStyle.disabled
-        : root.checked ? (check-touch.pressed ? #254cc0 : check-touch.has-hover ? #4574f0 : #3564e3)
+        : root.checked ? (check-touch.pressed ? #e53d00 : check-touch.has-hover ? #ff8136 : #ff5619)
         : check-touch.pressed ? ControlStyle.pressed : check-touch.has-hover ? ControlStyle.hover : ControlStyle.surface;
     outline-color: check-touch.has-hover && root.enabled ? UiSurface.focus : UiSurface.edge;
     border-radius: 4px;
@@ -468,8 +468,8 @@ export component MiniToggleSwitch inherits Rectangle {
 
     width: 29px;
     height: 16px;
-    background: !root.enabled ? (root.checked ? #6e9ddacc : #9a9a9acc)
-              : root.checked ? #2463c7 : #9a9a9a;
+    background: !root.enabled ? (root.checked ? #ff8b3dcc : #4c608dcc)
+              : root.checked ? #eb3f00 : #4c608d;
     border-radius: 8px;
     Rectangle {
         x: root.checked ? parent.width - self.width - 2px : 2px;
@@ -477,7 +477,7 @@ export component MiniToggleSwitch inherits Rectangle {
         width: 12px;
         height: 12px;
         border-radius: 6px;
-        background: white;
+        background: #131824;
     }
     TouchArea {
         enabled: root.enabled;
@@ -508,7 +508,7 @@ export component CompactButton inherits FlatSurface {
     animate background, outline-color { duration: 100ms; }
     Text {
         text: root.text;
-        color: root.enabled ? #24272d : #8e9298;
+        color: root.enabled ? #c3d0ee : #8e9298;
         font-size: root.text-size;
         overflow: elide;
         horizontal-alignment: center;
@@ -525,10 +525,10 @@ export component PrimaryButton inherits FlatSurface {
 
     min-width: 72px;
     height: 32px;
-    background: !root.enabled ? #b8c1d1
-              : touch.pressed ? #254cc0
-              : touch.has-hover ? #4574f0
-              : #3564e3;
+    background: !root.enabled ? #313e5c
+              : touch.pressed ? #e53d00
+              : touch.has-hover ? #ff8136
+              : #ff5619;
     outline-enabled: false;
     border-radius: UiRadius.control;
     animate background { duration: 100ms; }
@@ -567,7 +567,7 @@ export component SecondaryButton inherits FlatSurface {
 
     Text {
         text: root.text;
-        color: root.enabled ? #303f55 : #949aa5;
+        color: root.enabled ? #a7bae5 : #949aa5;
         font-size: root.text-size;
         font-weight: 500;
         horizontal-alignment: center;
@@ -590,7 +590,7 @@ export component ToggleSwitch inherits Rectangle {
 
     width: 36px;
     height: 20px;
-    background: !root.enabled ? #d0d5dd : root.checked ? #2463c7 : #98a2b3;
+    background: !root.enabled ? #263047 : root.checked ? #eb3f00 : #455780;
     border-radius: self.height / 2;
 
     Rectangle {
@@ -599,7 +599,7 @@ export component ToggleSwitch inherits Rectangle {
         width: 14px;
         height: 14px;
         border-radius: 7px;
-        background: white;
+        background: #131824;
         animate x { duration: 100ms; easing: ease-in-out; }
     }
 
@@ -616,14 +616,14 @@ export component ToggleSwitch inherits Rectangle {
 }
 
 export component SectionTitle inherits Text {
-    color: #00000080;
+    color: #eff3fa80;
     font-size: ImGuiFontStyle.section-title;
     font-weight: 500;
     vertical-alignment: center;
 }
 
 export component DialogSurface inherits FlatSurface {
-    background: white;
+    background: #131824;
     outline-color: UiSurface.edge;
     border-radius: UiRadius.surface;
 }

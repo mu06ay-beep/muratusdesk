@@ -57,13 +57,13 @@ component BrowserCheckBox inherits Rectangle {
     box := FlatSurface {
         x: 4px; y: (parent.height - self.height) / 2; width: 16px; height: 16px;
         border-radius: 4px;
-        background: !root.enabled ? #f4f6f9
-            : touch.pressed ? #dce7fb
-            : root.checked || root.indeterminate ? (touch.has-hover ? #dfe9fc : #edf2fc)
-            : touch.has-hover ? #f5f8fe : white;
-        outline-color: !root.enabled ? #dce2eb
+        background: !root.enabled ? #121621
+            : touch.pressed ? #191f2e
+            : root.checked || root.indeterminate ? (touch.has-hover ? #181e2c : #131823)
+            : touch.has-hover ? #10141e : white;
+        outline-color: !root.enabled ? #1e2537
             : touch.has-hover || touch.pressed ? #7d9edb
-            : root.checked || root.indeterminate ? #a6bce6 : #b7c3d4;
+            : root.checked || root.indeterminate ? #a6bce6 : #313d5a;
         animate background, outline-color { duration: 100ms; }
         if root.checked && !root.indeterminate: Path {
             width: parent.width; height: parent.height;
@@ -74,7 +74,7 @@ component BrowserCheckBox inherits Rectangle {
         }
         if root.indeterminate: Rectangle {
             x: 4px; y: 7px; width: 8px; height: 2px; border-radius: 1px;
-            background: root.enabled ? WorkbenchStyle.accent : #aab5c6;
+            background: root.enabled ? WorkbenchStyle.accent : #39486a;
         }
     }
     if root.show-label: Text {

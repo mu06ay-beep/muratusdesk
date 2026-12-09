@@ -3,18 +3,20 @@ import { UiRadius } from "ui_radius.slint";
 import { ControlStyle, ButtonStyle } from "common.slint";
 // Colors and spacing for the connection workbench; shapes are shared app-wide.
 export global WorkbenchStyle {
-    out property <color> canvas: #edf2f8;
-    out property <color> surface: #ffffff;
-    out property <color> field-surface: #f5f7fb;
+    out property <color> canvas: #0d111b;
+    out property <color> surface: #131824;
+    out property <color> field-surface: #1a2132;
     out property <color> hover-surface: ControlStyle.hover;
     out property <color> pressed-surface: ControlStyle.pressed;
-    out property <color> separator: #e1e7ef;
-    out property <color> text: #1c2940;
-    out property <color> muted: #69788e;
-    // Normal-size text needs 4.5:1 contrast even on the darker canvas.
-    out property <color> muted-text: #5f6b7a;
-    out property <color> accent: #3564e3;
-    out property <color> success: #18835a;
+    out property <color> separator: #252d42;
+    out property <color> text: #e8f0ff;
+    out property <color> muted: #8e9bb8;
+    // Normal-size text needs 4.5:1 contrast on the dark canvas.
+    out property <color> muted-text: #9aa7c4;
+    out property <color> accent: #ff6e32;
+    out property <color> accent-gold: #ffc85a;
+    out property <color> success: #3ddc97;
+    out property <color> danger: #e5484d;
 }
 
 // Instantiate while the anchor is hovered or keyboard-focused.
@@ -50,7 +52,7 @@ export component WorkbenchTooltip inherits Rectangle {
 export component WorkbenchButton inherits FlatSurface {
     in property <string> text;
     in property <length> text-size: 13px;
-    in property <color> text-color: root.destructive || root.primary ? white : WorkbenchStyle.text;
+    in property <color> text-color: root.destructive ? white : root.primary ? (root.soft ? WorkbenchStyle.accent-gold : #2a1304) : WorkbenchStyle.text;
     in property <color> normal-outline-color: ButtonStyle.border;
     in property <color> normal-background: ButtonStyle.surface;
     in property <color> hover-background: ButtonStyle.hover;
@@ -61,7 +63,7 @@ export component WorkbenchButton inherits FlatSurface {
     in property <bool> tooltip-align-left: false;
     in property <bool> tooltip-suppressed: false;
     in property <color> icon-color: root.destructive ? white : root.primary
-        ? (root.soft && !touch.has-hover && !root.show-focus ? WorkbenchStyle.accent : white)
+        ? (root.soft && !touch.has-hover && !root.show-focus ? WorkbenchStyle.accent : #2a1304)
         : ControlStyle.icon;
     in property <bool> primary: false;
     in property <bool> destructive: false;
@@ -86,13 +88,13 @@ export component WorkbenchButton inherits FlatSurface {
         : touch.pressed ? ButtonStyle.pressed-border
         : touch.has-hover ? ButtonStyle.hover-border : root.normal-outline-color;
     background: root.destructive
-        ? (touch.pressed ? #912018 : touch.has-hover ? #b42318 : #d92d20)
+        ? (touch.pressed ? #b8353a : touch.has-hover ? #f05a5f : #e5484d)
         : root.soft
         ? (root.primary
-            ? (touch.pressed ? #254cc0 : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #dce7ff)
+            ? (touch.pressed ? #e55a22 : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #2a1c18)
             : (touch.pressed ? ButtonStyle.pressed : touch.has-hover ? ButtonStyle.hover : ButtonStyle.surface))
         : root.primary
-        ? (touch.pressed ? #254cc0 : touch.has-hover ? #4574f0 : WorkbenchStyle.accent)
+        ? (touch.pressed ? #e55a22 : touch.has-hover ? #ff8450 : WorkbenchStyle.accent)
         : (touch.pressed ? root.pressed-background : touch.has-hover ? root.hover-background : root.quiet ? transparent : root.normal-background);
     opacity: root.enabled ? 1 : 0.45;
     animate background, outline-color { duration: 120ms; }
@@ -170,10 +172,10 @@ export component WorkbenchNotice inherits FlatSurface {
     in property <string> icon;
     in property <bool> error: false;
     in property <length> width-limit: 360px;
-    private property <color> foreground: root.error ? #b42318 : #146c49;
+    private property <color> foreground: root.error ? #e85e54 : #5be1ac;
     width: min(root.width-limit, max(280px, message.preferred-width + 64px));
     height: 64px;
-    background: root.error ? #fff1f0 : #e9f6ef;
+    background: root.error ? #240f0e : #112e1f;
     outline-color: root.error ? UiSurface.error : UiSurface.edge;
     border-radius: UiRadius.surface;
     accessible-role: AccessibleRole.text;
