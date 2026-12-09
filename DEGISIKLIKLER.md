@@ -22,3 +22,22 @@ Android, iOS, macOS, Linux, Harmony, CLI klasörleri: değişiklik yok (git ile 
 - `build.yml` GitHub'da çalıştırılmadı; sürüm tarihi için saat dilimi `Europe/Istanbul` ayarlandı.
 - Sunucu `192.168.178.48:9099`'da gerçekten yanıt veriyor mu: denenmedi.
 - Renklerin ekranda göründüğü hâl: görsel kontrol yapılmadı.
+
+
+## Türkçe/Almanca dil
+
+**Bulgu:** Türkçe (`tr`) ve Almanca (`de`) zaten sistemde var. `localization/catalog.json` 12 dil ve 1210 anahtar içeriyor; tr ve de için 1210 anahtarın tamamı çevrilmiş (Çince karakter kalmamış, boş çeviri yok). Masaüstü çeviri tablosu (`localization_data.h`) katalogla birebir aynı (kontrol edildi). Ayarlardaki dil listesinde "Deutsch" ve "Türkçe" var, ayrıca "Sistemi izle" seçeneği.
+
+**Varsayılan dil nasıl seçiliyor:** Yeni kurulumda ayar "sistemi izle"dir (`ConfigCenter::language_ = SYSTEM`). Windows'ta `GetUserPreferredUILanguages` listesindeki ilk desteklenen dil alınır: tr-* ise Türkçe, de-* ise Almanca, listede hiçbir desteklenen dil yoksa İngilizce. Çince yalnızca sistem listesinde zh varsa seçilir. Kullanıcı ayarlardan elle dil seçerse o geçerlidir.
+
+**Bu çalışmada değişen:**
+- `localization/generate.py`: iOS izin metni anahtarları katalogdaki "MuratusDesk" adına uyduruldu (önceden `--check` KeyError ile çöküyordu).
+- Katalog ve arayüz koduna dokunulmadı; tr/de zaten eksiksizdi.
+
+**Hâlâ Çince/İngilizce kalabilecek yerler (yalnız zh/en sabit yazılmış, upstream tasarımı):**
+- `file_browser.slint` ve `file_browser_window.cpp` (dosya aktarım penceresi): Çince değilse İngilizce gösterir.
+- `connection_runtime.cpp`, `unlock_runtime.cpp`, `gui_application.cpp` içindeki bazı hata iletileri (grup adı hataları, bağlantı zaman aşımı, kilit açma notları) kaynak kodda Çince; yalnızca bir kısmı çeviri tablosundan geçer.
+- `privacy_cover_renderer.cpp`: gizlilik ekranındaki " MuratusDesk 远程控制中" yazısı sabit Çince.
+- `server_window.slint`: varsayılan Çince, çalışma sırasında çeviriyle değiştirilir.
+
+**Doğrulanamadı:** Derleme yapılmadı. Arayüzün neden Çince açıldığı kaynak kodda bulunamadı (algılama mantığı doğru görünüyor); derlemeden sonra ayarlardan dil seçilerek denenmeli. Windows'taki sistem dil listesi karışıksa ilk sıradaki desteklenen dil kazanır.
