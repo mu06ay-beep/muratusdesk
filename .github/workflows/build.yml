@@ -132,3 +132,4 @@ jobs:
           name: muratusdesk-win-x64-portable-${{ env.VERSION_NUM }}
           path: ${{ github.workspace }}/apps/desktop/scripts/windows/muratusdesk-win-x64-portable-${{ env.VERSION_NUM }}.zip
           if-no-files-found: error
+# (register)
