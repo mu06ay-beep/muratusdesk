@@ -2806,6 +2806,22 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
   main->on_cancel_settings([this, main] {
     ResetSettingsUi(main->get_gallery_mode());
   });
+  // MuratusDesk: language selector in the top bar. Applies at once and is saved.
+  main->on_top_language_selected([this](int position) {
+    static constexpr int kQuickLanguages[] = {10, 6, 1, 0};  // tr, de, en, zh-CN
+    if (position < 0 || position >= 4 || !config_center_) return;
+    const int value = kQuickLanguages[position];
+    language_button_value_ = value;
+    language_button_value_last_ = value;
+    localization_language_ = static_cast<ConfigCenter::LANGUAGE>(value);
+    localization_language_index_ = localization::detail::ClampLanguageIndex(value);
+    if (config_center_->SetLanguage(localization_language_) != 0) {
+      LOG_WARN("Could not save the language choice");
+    }
+    for (const auto& window : {ui_->main, ui_->wall}) window->set_language_index(value);
+    SyncPrivacyScreenSettings();
+    // UpdateLocalization() runs on the next tick and re-applies every text.
+  });
 #if defined(__OHOS__)
   main->on_refresh_autostart_status([] { RefreshHarmonyAutostartStatus(); });
 #endif
@@ -4516,6 +4532,8 @@ void GuiApplication::UpdateLocalization() {
   for (auto& [_, browser] : ui_->file_browsers)
     browser->UpdateActionLabels(language);
   ui_->localized_language = language;
+  const int quick_language = language == 10 ? 0 : language == 6 ? 1 : language == 1 ? 2 : language == 0 ? 3 : -1;
+  for (const auto& window : {ui_->main, ui_->wall}) window->set_top_language_index(quick_language);
 }
 
 void GuiApplication::SyncAnnouncements() {

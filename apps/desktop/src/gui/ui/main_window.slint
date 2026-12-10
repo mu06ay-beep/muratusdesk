@@ -920,6 +920,9 @@ export component MainWindow inherits Window {
     in-out property <bool> portable-service-do-not-remind: false;
 
     in-out property <int> language-index: 12;
+    // MuratusDesk: quick language selector in the top bar (0 Turkce, 1 Deutsch, 2 English, 3 Chinese).
+    in-out property <int> top-language-index: 2;
+    callback top-language-selected(int);
     in property <[string]> language-options;
     in property <[string]> slint-backend-options;
     in-out property <int> slint-backend-index: 0;
@@ -1414,7 +1417,7 @@ export component MainWindow inherits Window {
         connection-mode-switch := ModeSwitch {
             visible: !root.gallery-mode && root.ip-direct-enabled && !root.id-connections-blocked;
             x: 20px; y: 6px;
-            width: min(self.label-width, (controlled-button.visible ? controlled-button.x : menu-button.x)
+            width: min(self.label-width, (controlled-button.visible ? controlled-button.x : language-switch.x)
                 - self.x - open-gallery-button.width - 16px);
             enabled: !root.connection-pending && !root.lan-connecting;
             checked: root.lan-mode;
@@ -1437,7 +1440,7 @@ export component MainWindow inherits Window {
         }
         controlled-button := WorkbenchButton {
             visible: !root.gallery-mode && root.controllers.length > 0;
-            x: menu-button.x - self.width - 8px;
+            x: language-switch.x - self.width - 8px;
             y: menu-button.y + (menu-button.height - self.height) / 2;
             z: 8;
             width: badge-content.preferred-width; height: 26px;
@@ -1475,6 +1478,16 @@ export component MainWindow inherits Window {
             tooltip: GalleryStrings.texts[68];
             z: 8;
             clicked => { root.gallery-action("release", ""); root.menu-open = !root.menu-open; }
+        }
+        language-switch := SettingsSelect {
+            visible: !root.gallery-mode;
+            width: 108px; height: 28px;
+            x: menu-button.x - self.width - 8px; y: menu-button.y;
+            model: ["Türkçe", "Deutsch", "English", "简体中文"];
+            current-index <=> root.top-language-index;
+            accessible-label: "Dil / Sprache / Language";
+            z: 8;
+            selected(index) => { root.top-language-selected(index); }
         }
         if !root.gallery-mode && root.announcement-unread > 0: FlatSurface {
             x: menu-button.x + menu-button.width - self.width + 4px;

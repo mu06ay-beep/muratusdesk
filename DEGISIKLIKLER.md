@@ -73,3 +73,19 @@ Yapılanlar (hepsi yalnızca apps/desktop altında):
 - Ana arayüz: Slint'teki tüm Çince yazıların çeviri tablosunda karşılığı var (betikle kontrol edildi). Eksik kalan yalnızca cihaz sayısı yazıları (zaten her dil için kodlu) ve sunucu penceresi başlığı (kodla dolduruluyor).
 - Çince açılmanın nedeni: kodda varsayılan dil "sistemi izle" ve algılama doğru görünüyor; kesin neden kanıtlanamadı. En olası açıklama: arayüz dosyalarındaki yazıların varsayılanı Çince ve çeviri, pencere açıldıktan sonra uygulanıyor; ayrıca dosya aktarım penceresi Türkçe/Almanca'yı hiç bilmiyordu. Derleme sonrası denenmeli.
 - Doğrulanamayan: Slint arayüz dosyası ve C++ değişiklikleri derlenmedi; sözdizimi hatası olursa GitHub derlemesi hata verir.
+
+## Dil: Çince açılış hatası, dil seçici, güncelleme notları (3. tur)
+
+### Çince açılışın GERÇEK sebebi (bulundu)
+`SettingsManager::Load()` (apps/desktop/src/gui/features/settings/settings_manager.cpp), ayar/önbellek dosyası olmayan **ilk açılışta** dili okumadan `return -1` ile erken çıkıyordu. Dilin okunduğu satır (`language_button_value_ = config_center_->GetLanguage()`) bu çıkıştan sonraydı. `language_button_value_` ise başlangıçta `0` idi (`runtime_state.h`); 0 = Çince. Yani temiz/taşınabilir kurulumda ayar dosyası olmadığı için sistem dili hiç devreye girmiyor, program Çince açılıyordu. (Ayarlar penceresindeki dil kutusu da aynı değerden dolduğu için orada da 简体中文 görünüyordu; Tamam'a basılırsa Çince kalıcı kaydedilirdi.)
+
+### Çözüm
+- `Load()` başında dil artık hemen okunuyor; ilk açılışta da geçerli. Başlangıç değerleri de Çince (0) yerine "sistemi izle" (12) yapıldı (`runtime_state.h`).
+- Yeni kural (`system_language.h`): Windows dil listesindeki ilk Türkçe → Türkçe, Almanca → Almanca, Çince → Çince, İngilizce → İngilizce. Başka hiçbir dil otomatik seçilmez; hiçbiri yoksa **İngilizce**. Çince yalnızca Windows'ta Çince varsa gelir. Elle seçim her zaman önceliklidir.
+- **Üstte dil seçici:** Ana pencerenin üst çubuğunda (menü düğmesinin solunda) açılır liste: Türkçe, Deutsch, English, 简体中文. Seçince tüm yazılar bir sonraki karede değişir ve `config.ini`'ye kaydedilir; Ayarlar'a girmek gerekmez. Ayarlar > Dil listesi de aynı seçimi gösterir. (Slint: `main_window.slint` `language-switch`; C++: `gui_application.cpp` `on_top_language_selected`.)
+- **Güncelleme notları (更新内容) penceresi:** Pencere başlığı ve içeriği artık seçili dile uyuyor. Eski içerik CrossDesk'in Çince/çok dilli notlarıydı; `apps/desktop/resources/release-notes.json` MuratusDesk için yeniden yazıldı (Türkçe, Deutsch, English, 简体中文; diğer diller İngilizceye düşer). Pencere sürüm başına bir kez gösterilir.
+- Dokunulmayanlar: turuncu görünüm, logo, VB-CABLE/sanal sürücü kapatmaları, sunucu ayarları (192.168.178.48:9099).
+
+### Notlar / doğrulama
+- Eski bir `config.ini` içinde daha önce Çince kaydedilmişse (`language=0`) o geçerli olur; üstteki seçiciden Türkçe/Deutsch seçmek yeterli.
+- Slint/C++ değişiklikleri yalnızca GitHub Actions derlemesiyle doğrulanır (yerelde derleme yok); sonuç raporda belirtilir.

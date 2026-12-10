@@ -50,10 +50,14 @@ inline int MatchLanguage(std::string tag) {
   return -1;
 }
 
+// MuratusDesk: only Turkish (10), German (6), Chinese (0/3) and English (1) are
+// picked automatically. Any other system language falls back to English.
 inline int MatchPreferredLanguages(const std::vector<std::string>& tags) {
   for (const auto& tag : tags) {
     const int match = MatchLanguage(tag);
-    if (match >= 0) return match;
+    if (match == 10 || match == 6 || match == 0 || match == 3 ||
+        match == kEnglishLanguage)
+      return match;
   }
   return kEnglishLanguage;
 }

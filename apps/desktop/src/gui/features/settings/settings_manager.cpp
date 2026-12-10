@@ -375,6 +375,14 @@ std::string SettingsManager::ActiveIdentity() const {
 int SettingsManager::Load() {
   std::unique_lock<std::mutex> lock(cache_mutex_);
 
+  // MuratusDesk: on a first run (no cache file) this function returns early
+  // below, before the language was ever read. language_button_value_ then kept
+  // its initial value 0 (Chinese). Read the saved/default language first.
+  if (owner_.config_center_) {
+    owner_.language_button_value_ = static_cast<int>(owner_.config_center_->GetLanguage());
+    owner_.language_button_value_last_ = owner_.language_button_value_;
+  }
+
 #if defined(__linux__) && !defined(__OHOS__)
   // Migrate all generations in place, even when only v3 is used. A chmod
   // failure must not turn a readable identity into a missing/invalid cache.
