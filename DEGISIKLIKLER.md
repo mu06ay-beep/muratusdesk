@@ -89,3 +89,7 @@ Yapılanlar (hepsi yalnızca apps/desktop altında):
 ### Notlar / doğrulama
 - Eski bir `config.ini` içinde daha önce Çince kaydedilmişse (`language=0`) o geçerli olur; üstteki seçiciden Türkçe/Deutsch seçmek yeterli.
 - Slint/C++ değişiklikleri yalnızca GitHub Actions derlemesiyle doğrulanır (yerelde derleme yok); sonuç raporda belirtilir.
+
+## 4. tur: Üst çubukta TR / DE / EN düğmeleri
+Açılır liste yerine üç küçük düğme kondu (TR, DE, EN; menü düğmesinin solunda). Tek tıkla dil değişir ve config.ini'ye kaydedilir; seçili dil turuncu görünür. Çince seçeneği yalnızca Ayarlar  kaldı. Kaynak: main_window.slint (language-switch, language-de-button, language-en-button); C++ tarafı değişmedi (on_top_language_selected).
+

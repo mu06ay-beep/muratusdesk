@@ -1479,15 +1479,39 @@ export component MainWindow inherits Window {
             z: 8;
             clicked => { root.gallery-action("release", ""); root.menu-open = !root.menu-open; }
         }
-        language-switch := SettingsSelect {
+        // MuratusDesk: one-click language buttons (TR / DE / EN) in the top bar.
+        language-switch := WorkbenchButton {
             visible: !root.gallery-mode;
-            width: 108px; height: 28px;
-            x: menu-button.x - self.width - 8px; y: menu-button.y;
-            model: ["Türkçe", "Deutsch", "English", "简体中文"];
-            current-index <=> root.top-language-index;
-            accessible-label: "Dil / Sprache / Language";
+            width: 36px; height: 28px;
+            x: menu-button.x - 3 * 36px - 2 * 4px - 8px; y: menu-button.y;
+            text: "TR"; text-size: 12px;
+            primary: root.top-language-index == 0;
+            normal-background: #131824;
+            tooltip: "Türkçe";
             z: 8;
-            selected(index) => { root.top-language-selected(index); }
+            clicked => { root.top-language-selected(0); }
+        }
+        language-de-button := WorkbenchButton {
+            visible: !root.gallery-mode;
+            width: 36px; height: 28px;
+            x: language-switch.x + 40px; y: menu-button.y;
+            text: "DE"; text-size: 12px;
+            primary: root.top-language-index == 1;
+            normal-background: #131824;
+            tooltip: "Deutsch";
+            z: 8;
+            clicked => { root.top-language-selected(1); }
+        }
+        language-en-button := WorkbenchButton {
+            visible: !root.gallery-mode;
+            width: 36px; height: 28px;
+            x: language-switch.x + 80px; y: menu-button.y;
+            text: "EN"; text-size: 12px;
+            primary: root.top-language-index == 2;
+            normal-background: #131824;
+            tooltip: "English";
+            z: 8;
+            clicked => { root.top-language-selected(2); }
         }
         if !root.gallery-mode && root.announcement-unread > 0: FlatSurface {
             x: menu-button.x + menu-button.width - self.width + 4px;
