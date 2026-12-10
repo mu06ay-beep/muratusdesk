@@ -947,14 +947,6 @@ function setup_targets()
                 add_deps("crossdesk_unlock", {inherit = false})
             end
             add_files(crossdesk_windows_resource, {defines = windows_resource_defines})
-            before_build(function(target)
-                import("core.project.depend")
-                -- RC does not report files embedded via RCDATA as dependencies.
-                local script = path.join(os.projectdir(), "apps/desktop/resources/windows/install_vb_cable.ps1")
-                local object = target:objectfile(crossdesk_windows_resource)
-                depend.on_changed(function() os.tryrm(object) end,
-                    {dependfile = target:dependfile(object) .. ".vbcable", files = {script}, values = {hash.sha256(script)}})
-            end)
         elseif is_os("macosx") then
             -- xmake run starts the bare executable. TCC also needs the usage
             -- description when there is no application bundle on disk.

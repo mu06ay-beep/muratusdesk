@@ -466,6 +466,10 @@ VirtualDisplayMode ResolveVirtualDisplayMode(bool remember_attached) {
 
 UsbmmiddPackage LocateUsbmmiddPackage() {
   UsbmmiddPackage package;
+  // MuratusDesk: the virtual display driver is never located, installed or used.
+  // An empty package makes every caller stop with "usbmmidd_package_missing".
+  const bool kVirtualDriversDisabled = true;
+  if (kVirtualDriversDisabled) return package;
   const std::filesystem::path base = CurrentExecutableDirectory();
   if (base.empty()) return package;
   // A 32-bit CrossDesk process can run on a 64-bit Windows installation.
@@ -584,6 +588,12 @@ UsbmmiddStatus QueryUsbmmiddStatus() {
 }
 
 DWORD InstallUsbmmiddDriver(const UsbmmiddPackage& package, std::string* error) {
+  // MuratusDesk: driver installation is disabled for good.
+  const bool kVirtualDriversDisabled = true;
+  if (kVirtualDriversDisabled) {
+    SetError(error, "usbmmidd_disabled");
+    return ERROR_CALL_NOT_IMPLEMENTED;
+  }
   if (IsUsbmmiddDriverInstalled()) return ERROR_SUCCESS;
   if (package.inf.empty()) {
     SetError(error, "usbmmidd_inf_missing");
@@ -711,6 +721,11 @@ int CountConnectedUsbmmiddTargets() {
 
 bool PlugUsbmmiddMonitor(const UsbmmiddPackage& package, DWORD timeout_ms,
                          std::string* error) {
+  const bool kVirtualDriversDisabled = true;
+  if (kVirtualDriversDisabled) {
+    SetError(error, "usbmmidd_disabled");
+    return false;
+  }
   const int before = CountUsbmmiddMonitors();
   return PlugAndWait(package, timeout_ms, before,
                      [before] { return CountUsbmmiddMonitors() > before; }, error);

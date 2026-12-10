@@ -491,7 +491,9 @@ std::string SessionDeviceManager::SendServiceMouseCommand(int x, int y,
 #endif
 
 void SessionDeviceManager::StartSpeakerCapturer() {
-  if (owner_.unattended_host_) return;
+  // MuratusDesk: audio streaming stays off. The host never captures or mutes
+  // the computer's sound.
+  if (owner_.unattended_host_ || true) return;
   speaker_capture_.SetEnabled(true);
 }
 

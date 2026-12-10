@@ -41,3 +41,35 @@ Android, iOS, macOS, Linux, Harmony, CLI klasörleri: değişiklik yok (git ile 
 - `server_window.slint`: varsayılan Çince, çalışma sırasında çeviriyle değiştirilir.
 
 **Doğrulanamadı:** Derleme yapılmadı. Arayüzün neden Çince açıldığı kaynak kodda bulunamadı (algılama mantığı doğru görünüyor); derlemeden sonra ayarlardan dil seçilerek denenmeli. Windows'taki sistem dil listesi karışıksa ilk sıradaki desteklenen dil kazanır.
+
+
+## Ses ve dil düzeltmesi
+
+### Ses / sanal sürücüler (VB-CABLE, usbmmidd, Amyuni)
+Sorun: Taşınabilir sürümde uzaktan biri "mikrofon paylaş" isteyince program kendiliğinden VB-CABLE'ı kuruyor ve etkinleştiriyordu; ayrıca bağlantı sırasında varsayılan kayıt cihazını değiştiriyordu.
+
+Yapılanlar (hepsi yalnızca apps/desktop altında):
+- `vb_cable_setup.cpp`: tamamen boşaltıldı. Hiçbir kurulum çalıştırmıyor, PowerShell açmıyor, sürücüye dokunmuyor.
+- `session_microphone_defaults.cpp`: tamamen boşaltıldı. Windows varsayılan ses cihazını (çıkış ya da giriş) değiştiren kod (IPolicyConfig / SetDefaultEndpoint) kaldırıldı. Kodda artık başka hiçbir yerde bu çağrı yok.
+- `microphone_runtime.cpp`: gelen mikrofon isteği her zaman "kullanılamıyor" diye reddediliyor; kurulum başlatan işlev etkisiz.
+- `usbmmidd_virtual_display.cpp`: sürücü paketi hiç bulunmuyor, kurulum ve takma işlevleri hata döndürüyor (sanal monitör sürücüsü kurulamaz).
+- `main.cpp`: `--install-audio-driver` / `--install-display-driver` komutları artık hiçbir şey kurmuyor.
+- `session_device_manager.cpp`: sistem sesi yakalama (ses akışı) kapalı; yerel ses de susturulmuyor.
+- Arayüz: ayarlardaki VB-CABLE satırı gizlendi, akış penceresindeki mikrofon düğmesi gizlendi.
+- `install_vb_cable.ps1` silindi, `.rc` dosyalarından ve `xmake/targets.lua`'dan bağlantıları çıkarıldı.
+- Yükleyici (NSIS) ve paketleme betiği önceki aşamada zaten sürücüsüz yapılmıştı.
+
+### Dil
+- Windows dil listesi okuma kodu (`system_language.h`) doğru: tr→Türkçe, de→Almanca, bilinmeyen→İngilizce; Çince yalnızca zh ise.
+- Dosya aktarım penceresi (`file_browser.slint`) yalnızca Çince/İngilizce biliyordu; Türkçe ve Almanca için İngilizce gösteriyordu. Bu aşamada Türkçe/Almanca eklendi (aşağıdaki "dil ayrıntısı" bölümüne bakın).
+
+### Doğrulanamayanlar
+- Derleme yapılmadı (yerel derleme yok); değişiklikler yalnızca okunarak kontrol edildi. GitHub derlemesi sonucu bekleniyor.
+- Taşınabilir sürümün neden ilk açılışta Çince geldiği kesin olarak kanıtlanamadı (programı çalıştıramadım).
+
+### Dil ayrıntısı (bu aşamada eklenenler)
+- Dosya aktarım penceresi: tüm yazılar (başlıklar, düğmeler, durum ve hata iletileri, "N seçili" gibi sayılı metinler) Türkçe ve Almanca olarak eklendi. Önceden yalnız Çince/İngilizce vardı. Tablo `file_browser_window.cpp` içinde ve `file_browser.slint` içindeki `FbText.pick` ile bağlı.
+- Gizlilik (karartma) ekranındaki "远程控制中" yazısı artık Windows dil ayarına göre: Türkçe "uzaktan kontrol ediliyor", Almanca "Fernsteuerung aktiv", Çince Windows'ta Çince, diğerlerinde İngilizce. (Uygulamanın kendi dil ayarını değil, Windows ekran dilini izler.)
+- Ana arayüz: Slint'teki tüm Çince yazıların çeviri tablosunda karşılığı var (betikle kontrol edildi). Eksik kalan yalnızca cihaz sayısı yazıları (zaten her dil için kodlu) ve sunucu penceresi başlığı (kodla dolduruluyor).
+- Çince açılmanın nedeni: kodda varsayılan dil "sistemi izle" ve algılama doğru görünüyor; kesin neden kanıtlanamadı. En olası açıklama: arayüz dosyalarındaki yazıların varsayılanı Çince ve çeviri, pencere açıldıktan sonra uygulanıyor; ayrıca dosya aktarım penceresi Türkçe/Almanca'yı hiç bilmiyordu. Derleme sonrası denenmeli.
+- Doğrulanamayan: Slint arayüz dosyası ve C++ değişiklikleri derlenmedi; sözdizimi hatası olursa GitHub derlemesi hata verir.

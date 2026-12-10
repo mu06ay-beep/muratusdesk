@@ -475,12 +475,9 @@ int main(int argc, char* argv[]) {
     if (!crossdesk::IsAdministratorProcess()) return ERROR_ELEVATION_REQUIRED;
     crossdesk::PathManager paths("MuratusDesk");
     crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-driver-setup");
-    if (std::strcmp(argv[1], "--install-audio-driver") == 0)
-      return static_cast<int>(crossdesk::InstallVbCableDriver());
-    std::string error;
-    const auto result = crossdesk::InstallUsbmmiddDriver(crossdesk::LocateUsbmmiddPackage(), &error);
-    if (!error.empty()) crossdesk::get_logger()->warn("Virtual display driver setup: {}", error);
-    return static_cast<int>(result);
+    // MuratusDesk: no virtual audio or display driver is ever installed.
+    crossdesk::get_logger()->warn("Driver installation is disabled in MuratusDesk.");
+    return static_cast<int>(ERROR_CALL_NOT_IMPLEMENTED);
   }
   if (argc == 2 && (std::strcmp(argv[1], "--autostart-migrate") == 0 ||
                     std::strcmp(argv[1], "--autostart-uninstall") == 0)) {

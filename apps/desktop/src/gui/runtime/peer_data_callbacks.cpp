@@ -613,7 +613,7 @@ void PeerEventHandler::OnReceiveDataBuffer(
 #endif
         }
         props->keyboard_layout_mode_ = layout_mode;
-        props->microphone_supported_ = remote_action.i.supports_microphone;
+        props->microphone_supported_ = false;  // MuratusDesk: microphone sharing is off
         props->remote_platform_ = remote_action.i.platform;
         props->recent_platform_ = remote_action.i.platform;
         props->remote_app_version_ = IsValidAppVersion(remote_action.i.app_version)

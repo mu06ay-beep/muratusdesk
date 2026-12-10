@@ -73,6 +73,8 @@ void GuiRuntime::StopMicrophone(RemoteSession::MicrophoneUi result) {
 
 #ifdef _WIN32
 void GuiRuntime::RefreshVbCableEndpoint() {
+  // MuratusDesk: VB-CABLE is never probed or used.
+  return;
   std::lock_guard lock(incoming_microphone_mutex_);
   if (vb_cable_job_.valid()) return;
   if (VbCableRestartPending()) vb_cable_state_ = VbCableSetup::restart_required;
@@ -81,6 +83,8 @@ void GuiRuntime::RefreshVbCableEndpoint() {
 }
 
 void GuiRuntime::StartVbCableSetupLocked() {
+  // MuratusDesk: VB-CABLE is never installed.
+  return;
   if (vb_cable_job_.valid()) return;
   vb_cable_job_ = std::async(std::launch::async, PrepareVbCable);
   vb_cable_state_ = VbCableSetup::installing;
@@ -196,7 +200,11 @@ void GuiRuntime::HandleMicrophoneRequest(const std::string& id, PeerEventHandler
     std::lock_guard lock(incoming_microphone_mutex_);
     auto events = ControllerEvents(id);
     if (!events || events.get() != source || !IsAuthorizedController(id)) return;
-    if (request.state == MicrophoneState::off) {
+    if (request.state != MicrophoneState::off) {
+      // MuratusDesk: microphone sharing is disabled. VB-CABLE is never opened,
+      // installed or enabled, and no Windows audio default is changed.
+      request.state = MicrophoneState::unavailable;
+    } else if (request.state == MicrophoneState::off) {
 #ifdef _WIN32
       if (pending_microphone_ && pending_microphone_->controller == id &&
           pending_microphone_->request == request.request_id) pending_microphone_.reset();

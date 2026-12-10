@@ -1,3 +1,5 @@
+#include <unordered_map>
+#include <utility>
 #include "features/file_transfer/file_browser_window.h"
 
 #include <algorithm>
@@ -51,7 +53,103 @@ bool Matches(const std::string& text, const std::string& filter) {
       [](unsigned char a, unsigned char b) { return std::tolower(a) == std::tolower(b); }) != text.end();
 }
 }
-std::string FileBrowserWindow::Tr(const char* chinese, const char* english) const { return chinese_ ? chinese : english; }
+namespace {
+const std::unordered_map<std::string, std::pair<const char*, const char*>>& OtherLanguages() {
+  static const std::unordered_map<std::string, std::pair<const char*, const char*>> table = {
+{", descending",{", azalan",", absteigend"}}
+,{", ascending",{", artan",", aufsteigend"}}
+,{", sort descending",{", azalan sırala",", absteigend sortieren"}}
+,{", sort ascending",{", artan sırala",", aufsteigend sortieren"}}
+,{"Destination",{"Hedef klasör","Zielordner"}}
+,{"Filter by name…",{"Ada göre süz…","Nach Namen filtern…"}}
+,{"Open parent folder",{"Üst klasörü aç","Übergeordneten Ordner öffnen"}}
+,{"Enter a folder path",{"Klasör yolunu yazın","Ordnerpfad eingeben"}}
+,{"Browse folder tree",{"Klasör ağacına göz at","Ordnerstruktur durchsuchen"}}
+,{"Select all",{"Tümünü seç","Alle auswählen"}}
+,{", partially selected",{", kısmen seçili",", teilweise ausgewählt"}}
+,{"Name",{"Ad","Name"}}
+,{"Modified",{"Değiştirilme","Geändert"}}
+,{"Size",{"Boyut","Größe"}}
+,{"Select ",{"Seç ","Auswählen "}}
+,{"No matching items",{"Eşleşen öğe yok","Keine passenden Elemente"}}
+,{"This folder is empty",{"Bu klasör boş","Dieser Ordner ist leer"}}
+,{"Clear filter",{"Süzgeci temizle","Filter löschen"}}
+,{"Unable to open folder",{"Klasör açılamadı","Ordner kann nicht geöffnet werden"}}
+,{"Open home folder",{"Ana klasörü aç","Home-Ordner öffnen"}}
+,{"Enter to open · Esc to restore",{"Açmak için Enter · Geri almak için Esc","Enter zum Öffnen · Esc zum Zurücksetzen"}}
+,{"Folder unavailable",{"Klasör kullanılamıyor","Ordner nicht verfügbar"}}
+,{"Filtered · ",{"Süzülmüş · ","Gefiltert · "}}
+,{"Home",{"Ana klasör","Home"}}
+,{"Drives",{"Sürücüler","Laufwerke"}}
+,{"Show hidden files",{"Gizli dosyaları göster","Versteckte Dateien anzeigen"}}
+,{"File transfer",{"Dosya aktarımı","Dateiübertragung"}}
+,{"Send to local",{"Bu bilgisayara gönder","An diesen Computer senden"}}
+,{"Send to remote",{"Uzak bilgisayara gönder","An Gegenstelle senden"}}
+,{"Clear completed",{"Tamamlananları temizle","Abgeschlossene entfernen"}}
+,{"Open folder",{"Klasörü aç","Ordner öffnen"}}
+,{"Refresh folders",{"Klasörleri yenile","Ordner aktualisieren"}}
+,{"Refresh both folders",{"Her iki klasörü yenile","Beide Ordner aktualisieren"}}
+,{"Local",{"Bu bilgisayar","Lokal"}}
+,{"Remote",{"Uzak bilgisayar","Gegenstelle"}}
+,{"Press Enter to open the path",{"Yolu açmak için Enter'a basın","Enter drücken, um den Pfad zu öffnen"}}
+,{"Release to copy · Esc to cancel",{"Kopyalamak için bırakın · İptal için Esc","Zum Kopieren loslassen · Esc zum Abbrechen"}}
+,{"Select files or drag to the other side",{"Dosya seçin veya diğer tarafa sürükleyin","Dateien auswählen oder auf die andere Seite ziehen"}}
+,{"To: ",{"Hedef: ","Ziel: "}}
+,{"Clear selection",{"Seçimi temizle","Auswahl aufheben"}}
+,{"Transfers",{"Aktarımlar","Übertragungen"}}
+,{"No tasks",{"Görev yok","Keine Aufgaben"}}
+,{"No transfers yet",{"Henüz aktarım yok","Noch keine Übertragungen"}}
+,{"Cancel",{"İptal","Abbrechen"}}
+,{"Controller",{"Denetleyen","Steuernde Seite"}}
+,{"Host",{"Denetlenen","Gesteuerter Computer"}}
+,{"Remote device",{"Uzak cihaz","Entferntes Gerät"}}
+,{"Loading folder…",{"Klasör okunuyor…","Ordner wird geladen…"}}
+,{" items",{" öğe"," Elemente"}}
+,{"Preparing transfer → ",{"Aktarım hazırlanıyor → ","Übertragung wird vorbereitet → "}}
+,{"Peer did not respond. Update both ends to a version that supports file browsing, then retry.",{"Karşı taraf yanıt vermedi. İki tarafın da dosya gezintisini destekleyen sürüme güncellendiğinden emin olup yeniden deneyin.","Die Gegenstelle antwortet nicht. Aktualisieren Sie beide Seiten auf eine Version mit Dateibrowser und versuchen Sie es erneut."}}
+,{"Disconnected. Reconnect and reopen the file manager.",{"Bağlantı kesildi. Yeniden bağlanıp dosya yöneticisini tekrar açın.","Verbindung getrennt. Bitte neu verbinden und den Dateimanager erneut öffnen."}}
+,{"Open this connection's file manager on the controller to enable browsing its folders.",{"Denetleyen bilgisayarın klasörlerine göz atmak için önce bu bağlantının dosya yöneticisini denetleyen tarafta açın.","Öffnen Sie zuerst den Dateimanager dieser Verbindung auf der steuernden Seite, um deren Ordner zu durchsuchen."}}
+,{"Cannot open folder. Check the path and access permissions, then refresh.",{"Klasör açılamıyor. Yolu ve erişim izinlerini kontrol edip yenileyin.","Ordner kann nicht geöffnet werden. Prüfen Sie Pfad und Zugriffsrechte und aktualisieren Sie dann."}}
+,{"Update the remote app to load every item in this folder.",{"Bu klasördeki her öğeyi yüklemek için uzak taraftaki uygulamayı güncelleyin.","Aktualisieren Sie die Gegenstelle, um alle Elemente dieses Ordners zu laden."}}
+,{"The folder listing could not be fully loaded. Refresh to retry.",{"Klasör listesi tam yüklenemedi. Yeniden denemek için yenileyin.","Die Ordnerliste konnte nicht vollständig geladen werden. Zum erneuten Versuch aktualisieren."}}
+,{"Cannot write to the destination. Choose another folder.",{"Hedefe yazılamıyor. Başka bir klasör seçin.","Im Zielordner kann nicht geschrieben werden. Wählen Sie einen anderen Ordner."}}
+,{"Windows folder names cannot contain a backslash. Rename the folder and retry.",{"Windows klasör adları ters eğik çizgi içeremez. Klasörü yeniden adlandırıp tekrar deneyin.","Windows-Ordnernamen dürfen keinen Backslash enthalten. Benennen Sie den Ordner um und versuchen Sie es erneut."}}
+,{"Cannot identify the sender's folder separator. Update the sender and retry.",{"Gönderen tarafın klasör ayırıcısı tanınamadı. Göndereni güncelleyip yeniden deneyin.","Das Ordnertrennzeichen des Senders ist unbekannt. Aktualisieren Sie den Sender und versuchen Sie es erneut."}}
+,{"Selection contains a symbolic link. Select the original files or folders.",{"Seçim bir sembolik bağlantı içeriyor. Gerçek dosya veya klasörleri seçin.","Die Auswahl enthält eine symbolische Verknüpfung. Wählen Sie die ursprünglichen Dateien oder Ordner."}}
+,{"Select at most 4096 files and folders per transfer.",{"Her aktarımda en fazla 4096 dosya ve klasör seçin.","Wählen Sie pro Übertragung höchstens 4096 Dateien und Ordner aus."}}
+,{"Cannot read a file. It may have moved or access was denied.",{"Bir dosya okunamadı. Taşınmış olabilir ya da erişim reddedildi.","Eine Datei kann nicht gelesen werden. Sie wurde evtl. verschoben oder der Zugriff wurde verweigert."}}
+,{"Too many pending requests. Try again shortly.",{"Bekleyen istek çok fazla. Biraz sonra tekrar deneyin.","Zu viele ausstehende Anfragen. Bitte versuchen Sie es gleich noch einmal."}}
+,{"This transfer has already finished.",{"Bu aktarım zaten bitti.","Diese Übertragung ist bereits abgeschlossen."}}
+,{"Operation failed. Check the paths and file permissions, then retry.",{"İşlem başarısız. Yolları ve dosya izinlerini kontrol edip yeniden deneyin.","Vorgang fehlgeschlagen. Prüfen Sie Pfade und Dateiberechtigungen und versuchen Sie es erneut."}}
+,{"Transferred ",{"Aktarılan ","Übertragen "}}
+,{"Queued",{"Sırada","In Warteschlange"}}
+,{"Sending ",{"Gönderiliyor ","Senden "}}
+,{"Receiving ",{"Alınıyor ","Empfangen "}}
+,{"Completed",{"Tamamlandı","Abgeschlossen"}}
+,{"Failed · Retry",{"Başarısız · Yeniden dene","Fehlgeschlagen · Erneut versuchen"}}
+,{"Cancelling",{"İptal ediliyor","Wird abgebrochen"}}
+,{"Cancelled",{"İptal edildi","Abgebrochen"}}
+,{" files",{" dosya"," Dateien"}}
+,{" failed",{" başarısız"," fehlgeschlagen"}}
+,{" cancelled",{" iptal edildi"," abgebrochen"}}
+,{"Preparing",{"Hazırlanıyor","Wird vorbereitet"}}
+,{" active",{" etkin"," aktiv"}}
+,{"Cancelling transfer…",{"Aktarım iptal ediliyor…","Übertragung wird abgebrochen…"}}
+,{"Added to transfer queue",{"Aktarım sırasına eklendi","Zur Übertragungswarteschlange hinzugefügt"}}
+,{"Loading ",{"Yükleniyor ","Wird geladen "}}
+,{" items…",{" öğe…"," Elemente…"}}
+  };
+  return table;
+}
+}  // namespace
+std::string FileBrowserWindow::Tr(const char* chinese, const char* english) const {
+  if (chinese_) return chinese;
+  if (language_ == 10 || language_ == 6) {
+    const auto found = OtherLanguages().find(english);
+    if (found != OtherLanguages().end()) return language_ == 10 ? found->second.first : found->second.second;
+  }
+  return english;
+}
 FileBrowserWindow::FileBrowserWindow(FileTransferManager& transfers, std::string remote,
     bool controller, int language)
     : transfers_(transfers), remote_(std::move(remote)),
@@ -63,6 +161,8 @@ FileBrowserWindow::FileBrowserWindow(FileTransferManager& transfers, std::string
   // Resolve the native frame at its final size while it is still hidden.
   // Otherwise show() applies the preferred size after we have centered it.
   window_->window().set_size(slint::LogicalSize({900, 620}));
+  language_ = language;
+  window_->set_ui_language(language);
   window_->set_chinese(chinese_);
   UpdateActionLabels(language);
   SetPeerName("");

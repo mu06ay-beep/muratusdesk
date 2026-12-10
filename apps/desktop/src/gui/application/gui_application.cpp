@@ -2243,8 +2243,8 @@ void GuiApplication::ResetSettingsUi(bool gallery_window) {
 #ifdef _WIN32
   // The machine setting can also be changed by the CLI or another admin.
   enable_autostart_ = config_center_->IsEnableAutostart();
-  main->set_vb_cable_setup_visible(true);
-  RefreshVbCableEndpoint();
+  // MuratusDesk: no VB-CABLE / audio setup row in Settings.
+  main->set_vb_cable_setup_visible(false);
 #endif
   main->set_autostart_enabled(enable_autostart_);
 #if defined(__OHOS__)
@@ -2869,12 +2869,7 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
     if (link.starts_with("https://")) OpenUrl(link);
   });
   main->on_open_website([this] { OpenUrl("https://github.com/kunkundi/crossdesk"); });
-  main->on_prepare_vb_cable([this] {
-#ifdef _WIN32
-    std::lock_guard lock(incoming_microphone_mutex_);
-    StartVbCableSetupLocked();
-#endif
-  });
+  main->on_prepare_vb_cable([] {});  // MuratusDesk: never installs VB-CABLE
   main->on_open_feedback_github([this, main] {
     // MuratusDesk: bug reports must not go to the upstream project.
     if (true) {
@@ -4936,6 +4931,7 @@ void GuiApplication::SyncPlatformDialogs() {
 #ifdef _WIN32
   for (const auto& window : {ui_->main, ui_->wall}) {
     if (!window->get_settings_open()) continue;
+    if (true) continue;  // MuratusDesk: no VB-CABLE row
     const auto state = vb_cable_state_.load();
     const auto& label = state == VbCableSetup::ready ? localization::windows_service_installed :
         state == VbCableSetup::installing ? localization::vb_cable_installing :
@@ -6002,7 +5998,8 @@ void GuiApplication::SyncStreamWindow(StreamView& view) {
   using MicUi = RemoteSession::MicrophoneUi;
   const auto mic = props->microphone_ui_;
 #ifndef __OHOS__
-  stream->set_microphone_visible(status == MiniRtcConnectionConnected && props->microphone_supported_);
+  // MuratusDesk: microphone sharing is disabled; the button stays hidden.
+  stream->set_microphone_visible(false);
 #endif
   stream->set_microphone_active(mic == MicUi::sending);
   stream->set_microphone_pending(mic == MicUi::waiting);

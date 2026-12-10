@@ -4,6 +4,7 @@
  * Copyright (c) 2026 by DI JUNKUN, All Rights Reserved.
  */
 
+#include <string>
 #include "privacy_cover_renderer.h"
 
 #include <algorithm>
@@ -68,10 +69,18 @@ bool DrawPrivacyCover(HDC dc, const RECT& rect, UINT dpi, HINSTANCE module,
     COLORREF color;
     RECT bounds{};
   };
+  // Status text follows the Windows display language (Turkish, German, Chinese; English otherwise).
+  std::wstring status_text = L" MuratusDesk: remote control active";
+  switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
+    case LANG_TURKISH: status_text = L" MuratusDesk: uzaktan kontrol ediliyor"; break;
+    case LANG_GERMAN: status_text = L" MuratusDesk: Fernsteuerung aktiv"; break;
+    case LANG_CHINESE: status_text = L" MuratusDesk \u8FDC\u7A0B\u63A7\u5236\u4E2D"; break;
+    default: break;
+  }
   std::array<Line, kInstructionLines + 1> lines{{
       {unlock_hint, 17, FW_NORMAL, RGB(166, 174, 186)},
       {L"+", 16, FW_SEMIBOLD, RGB(229, 233, 240)},
-      {L" MuratusDesk 远程控制中", 29, FW_SEMIBOLD, RGB(255, 255, 255)},
+      {status_text.c_str(), 29, FW_SEMIBOLD, RGB(255, 255, 255)},
   }};
   constexpr UINT flags = DT_CENTER | DT_WORDBREAK | DT_NOPREFIX;
   constexpr UINT brand_flags = DT_LEFT | DT_SINGLELINE | DT_NOPREFIX;
