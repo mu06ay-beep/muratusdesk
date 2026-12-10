@@ -38,7 +38,6 @@ RequestExecutionLevel admin
 ; MuratusDesk one-click setup: no welcome page, no folder page, no finish page.
 ; The installer copies the files, creates the shortcuts, starts the program and closes itself.
 ; MuratusDesk, JUNKUN DI tarafindan GPL-3.0 lisansiyla yayimlanan CrossDesk projesini temel alir.
-SetAutoClose true
 !define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "MuratusDesk kuruldu"
 !define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "MuratusDesk simdi aciliyor."
 !insertmacro MUI_PAGE_INSTFILES
@@ -62,6 +61,7 @@ Var PurgeLocalData
 
 Function .onInit
     StrCpy $InstallFailureCode 1
+    SetAutoClose true
     ${IfNot} ${AtLeastWin10}
         MessageBox MB_ICONSTOP|MB_OK "MuratusDesk icin Windows 10 veya uzeri gerekir. / MuratusDesk needs Windows 10 or newer." /SD IDOK
         SetErrorLevel 1
