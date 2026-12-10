@@ -157,8 +157,8 @@ struct UserSettingsState {
   // MuratusDesk: 12 = follow the system language (was 0 = Chinese).
   int language_button_value_ = 12;
   int video_encode_format_button_value_ = 0;
-  char signal_server_ip_[256] = "192.168.178.48";
-  char signal_server_port_[6] = "9099";
+  char signal_server_ip_[256] = "omeerver.tail651f80.ts.net";
+  char signal_server_port_[6] = "8443";
   bool enable_self_hosted_ = false;
   int language_button_value_last_ = 12;
   int video_encode_format_button_value_last_ = 0;

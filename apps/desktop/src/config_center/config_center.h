@@ -227,12 +227,12 @@ class ConfigCenter {
   bool disable_receiver_padding_probing_ = kDefaultDisableReceiverPaddingProbing;
   mutable std::mutex proxy_mutex_;
   ProxySettings proxy_;
-  static constexpr const char* kMuratusDefaultServerHost = "192.168.178.48";
-  static constexpr int kMuratusDefaultServerPort = 9099;
+  static constexpr const char* kMuratusDefaultServerHost = "omeerver.tail651f80.ts.net";
+  static constexpr int kMuratusDefaultServerPort = 8443;
   std::string signal_server_host_ = kMuratusDefaultServerHost;
-  std::string signal_server_host_default_ = "192.168.178.48";
+  std::string signal_server_host_default_ = kMuratusDefaultServerHost;
   int signal_server_port_ = kMuratusDefaultServerPort;
-  int server_port_default_ = 9099;
+  int server_port_default_ = kMuratusDefaultServerPort;
   bool enable_self_hosted_ = true;  // MuratusDesk: own server by default
   bool enable_autostart_ = false;
   bool enable_daemon_ = false;

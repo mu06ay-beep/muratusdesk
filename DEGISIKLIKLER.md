@@ -93,3 +93,10 @@ Yapılanlar (hepsi yalnızca apps/desktop altında):
 ## 4. tur: Üst çubukta TR / DE / EN düğmeleri
 Açılır liste yerine üç küçük düğme kondu (TR, DE, EN; menü düğmesinin solunda). Tek tıkla dil değişir ve config.ini'ye kaydedilir; seçili dil turuncu görünür. Çince seçeneği yalnızca Ayarlar  kaldı. Kaynak: main_window.slint (language-switch, language-de-button, language-en-button); C++ tarafı değişmedi (on_top_language_selected).
 
+
+## 5. tur: Tek tıkla kurulum (MuratusDesk-Kurulum.exe)
+- **Varsayılan sunucu:** Yeni kurulumda (config.ini yokken) sunucu omeerver.tail651f80.ts.net, port 8443, kendi sunucu modu açık. Bu adres Tailscale Funnel (herkese açık HTTPS/WSS); karşı tarafta Tailscale gerekmez. Dosyalar: config_center.h, runtime_state.h. Daha önce kaydedilmiş config.ini'ler aynen korunur. Dil: sistem dilini izleme (TR/DE/EN, diğerleri İngilizce) aynı.
+- **Tek tık yükleyici:** NSIS yükleyicisinde karşılama, klasör seçme ve bitiş sayfaları kaldırıldı. Çift tık, Windows izin sorusu (Evet), kurulum çubuğu, kısayol (masaüstü + başlat menüsü) ve program kendiliğinden açılır. Yönetici izni servis kaydı için gereklidir (tek bir Evet).
+- **Ad:** GitHub Actions ayrıca MuratusDesk-Kurulum adlı çıktı (MuratusDesk-Kurulum.exe) üretir; build.yml'e adım eklendi.
+- **TURN/relay** ayarları değişmedi (relay dışarıdan henüz erişilebilir değil, sonraki iş).
+

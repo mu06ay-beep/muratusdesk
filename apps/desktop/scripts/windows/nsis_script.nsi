@@ -35,18 +35,13 @@ RequestExecutionLevel admin
 !include "MUI.nsh"
 !include "nsDialogs.nsh"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "Bu sihirbaz MuratusDesk programini kuracak. Ses ve sanal monitor surucusu KURULMAZ.$\r$\n$\r$\nMuratusDesk, JUNKUN DI tarafindan GPL-3.0 lisansiyla yayimlanan CrossDesk projesini temel alir."
-!insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_DIRECTORY
+; MuratusDesk one-click setup: no welcome page, no folder page, no finish page.
+; The installer copies the files, creates the shortcuts, starts the program and closes itself.
+; MuratusDesk, JUNKUN DI tarafindan GPL-3.0 lisansiyla yayimlanan CrossDesk projesini temel alir.
+SetAutoClose true
+!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "MuratusDesk kuruldu"
+!define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "MuratusDesk simdi aciliyor."
 !insertmacro MUI_PAGE_INSTFILES
-
-; Add run-after-install option
-!define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run ${PRODUCT_NAME}"
-!define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
-!define MUI_FINISHPAGE_NOREBOOTSUPPORT
-
-!insertmacro MUI_PAGE_FINISH
 UninstPage custom un.DataPage un.LeaveDataPage
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
@@ -320,6 +315,7 @@ Function .onInstSuccess
     ${If} $UpdateMode = 0
         IfSilent 0 +2
         SetErrorLevel 0
+        Call LaunchApp
     ${EndIf}
 FunctionEnd
 

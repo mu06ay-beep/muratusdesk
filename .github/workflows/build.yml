@@ -133,3 +133,18 @@ jobs:
           path: ${{ github.workspace }}/apps/desktop/scripts/windows/muratusdesk-win-x64-portable-${{ env.VERSION_NUM }}.zip
           if-no-files-found: error
 # (register)
+
+      - name: Rename one-click installer
+        shell: pwsh
+        run: |
+          $dir = "${{ github.workspace }}/apps/desktop/scripts/windows"
+          Copy-Item "$dir/muratusdesk-win-x64-${{ env.VERSION_NUM }}.exe" "$dir/MuratusDesk-Kurulum.exe"
+          Get-Item "$dir/MuratusDesk-Kurulum.exe" | Format-List Name, Length
+
+      - name: Upload one-click installer (MuratusDesk-Kurulum.exe)
+        uses: actions/upload-artifact@v6
+        with:
+          name: MuratusDesk-Kurulum
+          path: ${{ github.workspace }}/apps/desktop/scripts/windows/MuratusDesk-Kurulum.exe
+          if-no-files-found: error
+          compression-level: 0
