@@ -39,18 +39,19 @@ inline std::filesystem::path StateFile() {
   return std::filesystem::path(base) / L"MuratusDesk" / L"ajan-erisim.txt";
 }
 
+// Varsayilan: Kontrol (mu-ra: ajanin bagli cihazda tam erisimi olsun). Ust cubuktan Izle/Kapali secilebilir.
 inline Access Load() {
   try {
     const auto file = StateFile();
-    if (file.empty()) return Access::Off;
+    if (file.empty()) return Access::Control;
     std::ifstream in(file);
     std::string word;
     in >> word;
-    if (word == "control") return Access::Control;
     if (word == "observe") return Access::Observe;
+    if (word == "off") return Access::Off;
   } catch (...) {
   }
-  return Access::Off;
+  return Access::Control;
 }
 
 inline const char* Word(Access access) {
