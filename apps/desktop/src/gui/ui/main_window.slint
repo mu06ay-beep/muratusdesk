@@ -923,6 +923,11 @@ export component MainWindow inherits Window {
     // MuratusDesk: quick language selector in the top bar (0 Turkce, 1 Deutsch, 2 English, 3 Chinese).
     in-out property <int> top-language-index: 2;
     callback top-language-selected(int);
+    // MuratusDesk: ajan (Muratus Fare) erisimi. 0 Kapali, 1 Izle, 2 Kontrol.
+    in-out property <int> agent-access-index: 0;
+    in-out property <string> agent-access-label: "Ajan: Kapalı";
+    in-out property <string> agent-access-tooltip: "";
+    callback agent-access-selected();
     in property <[string]> language-options;
     in property <[string]> slint-backend-options;
     in-out property <int> slint-backend-index: 0;
@@ -1417,7 +1422,7 @@ export component MainWindow inherits Window {
         connection-mode-switch := ModeSwitch {
             visible: !root.gallery-mode && root.ip-direct-enabled && !root.id-connections-blocked;
             x: 20px; y: 6px;
-            width: min(self.label-width, (controlled-button.visible ? controlled-button.x : language-switch.x)
+            width: min(self.label-width, (controlled-button.visible ? controlled-button.x : agent-button.x)
                 - self.x - open-gallery-button.width - 16px);
             enabled: !root.connection-pending && !root.lan-connecting;
             checked: root.lan-mode;
@@ -1440,7 +1445,7 @@ export component MainWindow inherits Window {
         }
         controlled-button := WorkbenchButton {
             visible: !root.gallery-mode && root.controllers.length > 0;
-            x: language-switch.x - self.width - 8px;
+            x: agent-button.x - self.width - 8px;
             y: menu-button.y + (menu-button.height - self.height) / 2;
             z: 8;
             width: badge-content.preferred-width; height: 26px;
@@ -1478,6 +1483,18 @@ export component MainWindow inherits Window {
             tooltip: GalleryStrings.texts[68];
             z: 8;
             clicked => { root.gallery-action("release", ""); root.menu-open = !root.menu-open; }
+        }
+        // MuratusDesk: ajan erisimi. Tek tikla Kapali -> Izle -> Kontrol doner.
+        agent-button := WorkbenchButton {
+            visible: !root.gallery-mode;
+            width: 124px; height: 28px;
+            x: language-switch.x - self.width - 8px; y: menu-button.y;
+            text: root.agent-access-label; text-size: 12px;
+            primary: root.agent-access-index > 0;
+            normal-background: #131824;
+            tooltip: root.agent-access-tooltip;
+            z: 8;
+            clicked => { root.agent-access-selected(); }
         }
         // MuratusDesk: one-click language buttons (TR / DE / EN) in the top bar.
         language-switch := WorkbenchButton {

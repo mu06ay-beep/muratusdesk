@@ -124,6 +124,7 @@
 #endif
 #include "window_geometry.h"
 #include "window_presentation.h"
+#include "runtime/agent_bridge.h"
 
 namespace crossdesk {
 namespace {
@@ -2807,6 +2808,13 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
     ResetSettingsUi(main->get_gallery_mode());
   });
   // MuratusDesk: language selector in the top bar. Applies at once and is saved.
+  main->on_agent_access_selected([this] {
+    using agent_bridge::Access;
+    const Access next = static_cast<Access>((static_cast<int>(agent_bridge::Load()) + 1) % 3);
+    agent_bridge::Save(next);
+    agent_bridge::ApplyAccessAsync(next);
+    SyncAgentAccessUi();
+  });
   main->on_top_language_selected([this](int position) {
     static constexpr int kQuickLanguages[] = {10, 6, 1, 0};  // tr, de, en, zh-CN
     if (position < 0 || position >= 4 || !config_center_) return;
@@ -4534,6 +4542,34 @@ void GuiApplication::UpdateLocalization() {
   ui_->localized_language = language;
   const int quick_language = language == 10 ? 0 : language == 6 ? 1 : language == 1 ? 2 : language == 0 ? 3 : -1;
   for (const auto& window : {ui_->main, ui_->wall}) window->set_top_language_index(quick_language);
+  SyncAgentAccessUi();
+}
+
+// MuratusDesk: ust cubuktaki Ajan dugmesinin yazisi (TR / DE / EN).
+void GuiApplication::SyncAgentAccessUi() {
+  const int access = static_cast<int>(agent_bridge::Load());
+  const int language = localization::detail::ClampLanguageIndex(localization_language_index_);
+  const bool tr = language == 10, de = language == 6;
+  static const char* kTr[] = {"Ajan: Kapalı", "Ajan: İzle", "Ajan: Kontrol"};
+  static const char* kDe[] = {"Agent: Aus", "Agent: Ansehen", "Agent: Steuern"};
+  static const char* kEn[] = {"Agent: Off", "Agent: View", "Agent: Control"};
+  static const char* kTrTip[] = {
+      "Muratus Fare ajanı bağlandığınız cihazlara erişemez. Tıklayın: izleme izni.",
+      "Ajan bağlandığınız cihazların ekranını görebilir (yalnızca izle). Tıklayın: kontrol izni.",
+      "Ajan bağlandığınız cihazları görebilir, tıklayıp yazabilir. Tıklayın: kapat."};
+  static const char* kDeTip[] = {"Der Agent hat keinen Zugriff. Klick: nur ansehen.",
+                                 "Der Agent darf den Bildschirm sehen. Klick: Steuerung erlauben.",
+                                 "Der Agent darf sehen und steuern. Klick: ausschalten."};
+  static const char* kEnTip[] = {"The agent has no access. Click: view only.",
+                                 "The agent can see the screen of devices you connect to. Click: allow control.",
+                                 "The agent can see and control devices you connect to. Click: turn off."};
+  const char* label = tr ? kTr[access] : de ? kDe[access] : kEn[access];
+  const char* tip = tr ? kTrTip[access] : de ? kDeTip[access] : kEnTip[access];
+  for (const auto& window : {ui_->main, ui_->wall}) {
+    window->set_agent_access_index(access);
+    window->set_agent_access_label(UiText(label));
+    window->set_agent_access_tooltip(UiText(tip));
+  }
 }
 
 void GuiApplication::SyncAnnouncements() {

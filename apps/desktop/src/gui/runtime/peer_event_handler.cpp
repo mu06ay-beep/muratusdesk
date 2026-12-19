@@ -34,6 +34,7 @@
 #include "interactive_state.h"
 #include "service_host.h"
 #endif
+#include "runtime/agent_bridge.h"
 
 namespace crossdesk {
 namespace {
@@ -448,6 +449,27 @@ void PeerEventHandler::DispatchConnectionStatus(MiniRtcConnectionStatus status,
         props->connection_established_ = true;
         props->was_connected_ = true;
         props->recent_connection_dirty_ = true;
+#if _WIN32
+        // MuratusDesk: yeniden baglanmada da ajan kaydini tazele (cihaz adi daha once alindiysa).
+        if (previous_status != MiniRtcConnectionStatus::MiniRtcConnectionConnected &&
+            props->remote_id_.rfind("lan/", 0) != 0 && props->remote_password_[0] != '\0') {
+          std::string host_name;
+          {
+            std::lock_guard name_lock(props->remote_version_mutex_);
+            host_name = props->remote_host_name_;
+          }
+          if (!host_name.empty()) {
+            const bool self_hosted = runtime->config_center_->IsSelfHosted();
+            agent_bridge::RegisterAsync(
+                props->remote_id_, props->remote_password_,
+                self_hosted ? runtime->config_center_->GetSignalServerHost()
+                            : runtime->config_center_->GetDefaultServerHost(),
+                self_hosted ? runtime->config_center_->GetSignalServerPort()
+                            : runtime->config_center_->GetDefaultSignalServerPort(),
+                host_name);
+          }
+        }
+#endif
         break;
       }
       case MiniRtcConnectionStatus::MiniRtcConnectionDisconnected:

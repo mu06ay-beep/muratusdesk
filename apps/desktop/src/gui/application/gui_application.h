@@ -160,6 +160,7 @@ private:
   void SyncXWaylandWindowActivation();
 #endif
   void UpdateLocalization();
+  void SyncAgentAccessUi();
   void ResetSettingsUi(bool gallery_window = false);
   bool SaveClipboardSyncSetting(bool enabled);
   void SyncMacosModifierSwapSetting();

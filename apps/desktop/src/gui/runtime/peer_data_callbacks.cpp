@@ -41,6 +41,7 @@
 #include "session_helper_shared.h"
 #include "unattended_config.h"
 #endif
+#include "runtime/agent_bridge.h"
 
 namespace crossdesk {
 
@@ -668,6 +669,19 @@ void PeerEventHandler::OnReceiveDataBuffer(
           props->remote_host_name_ = std::string(remote_action.i.host_name,
                                                  remote_action.i.host_name_size);
           LOG_DEBUG("Remote hostname: [{}]", props->remote_host_name_);
+#if _WIN32
+          // MuratusDesk: baglanilan cihazi ajanin kayitli cihaz defterine ekle (yetki ust cubuktan secilir).
+          if (props->remote_id_.rfind("lan/", 0) != 0 && props->remote_password_[0] != '\0') {
+            const bool self_hosted = runtime->config_center_->IsSelfHosted();
+            agent_bridge::RegisterAsync(
+                props->remote_id_, props->remote_password_,
+                self_hosted ? runtime->config_center_->GetSignalServerHost()
+                            : runtime->config_center_->GetDefaultServerHost(),
+                self_hosted ? runtime->config_center_->GetSignalServerPort()
+                            : runtime->config_center_->GetDefaultSignalServerPort(),
+                props->remote_host_name_);
+          }
+#endif
         }
         // Preserve legacy hosts' initial display list on their original data
         // channel; live topology updates use the reliable control channel.
